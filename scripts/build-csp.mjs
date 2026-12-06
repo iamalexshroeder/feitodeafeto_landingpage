@@ -1,5 +1,5 @@
 // Gera dist/_headers depois do build: headers de segurança, cache e a Content-Security-Policy.
-// O formato _headers vale no Cloudflare (hospedagem atual) e também no Netlify.
+// O formato _headers é lido pelo Cloudflare (hospedagem atual).
 // O Astro embute alguns <script> pequenos direto no HTML; para não liberar 'unsafe-inline',
 // cada um entra na política pelo hash SHA-256. Roda a cada build, então os hashes nunca ficam velhos.
 import { createHash } from 'node:crypto';

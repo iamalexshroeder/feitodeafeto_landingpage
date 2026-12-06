@@ -64,7 +64,6 @@ O site é estático (`dist/`) e sai do GitHub: cada push na `main` publica a pro
 - **Redirects** (`/loja` → `/`, `/loja/*` → `/produtos/*`): `public/_redirects`.
 - **Projeto:** `feitodeafeto-landingpage` (Workers & Pages, só arquivos estáticos). `wrangler.jsonc` aponta a pasta `dist` para o `npx wrangler deploy` do Cloudflare.
 - **Indexação:** no Cloudflare, o build da `main` liga `PUBLIC_INDEXABLE=true` sozinho (`astro.config.mjs`, via `WORKERS_CI_BRANCH`). Não precisa de variável no painel. `SITE_URL` já cai em `https://feitodeafeto.com.br`.
-- Os arquivos `_headers` e `_redirects` também valem no Netlify; o `netlify.toml` fica só até o domínio terminar de migrar.
 
 Configurar pela primeira vez (painel do Cloudflare):
 

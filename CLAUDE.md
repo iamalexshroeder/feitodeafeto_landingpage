@@ -58,7 +58,7 @@ Estrutura:
 - `src/layouts/Base.astro` — `<html lang>`, skip link, `<main>` único.
 - `src/pages/index.astro` — página inicial = loja. `src/pages/produtos/[produto].astro` — uma página por produto (vem de `src/data/loja.ts`, com título/descrição de SEO de cada um).
 - `src/components/loja/` — seções da loja (LojaHeader, LojaHero, Avaliacoes, Vitrine, ProductCard, AromasLoja, FeitoParaDurar, AjudaEscura); as demais vêm de `src/components/sections/`.
-- `public/_redirects` redireciona os links antigos: `/loja` → `/` e `/loja/*` → `/produtos/*` (301). `netlify.toml` só fica até o domínio terminar de migrar.
+- `public/_redirects` redireciona os links antigos: `/loja` → `/` e `/loja/*` → `/produtos/*` (301).
 - `src/pages/robots.txt.ts` — libera ou bloqueia conforme `PUBLIC_INDEXABLE`; sitemap via `@astrojs/sitemap`.
 - `src/styles/global.css` — tokens do Figma (cores, tints, estilos de texto fluidos, `container-page`) e fonte Inter self-hosted.
 - `src/components/ui/Button.astro` — botão (primary/secondary/ondark); repassa atributos `data-*`.

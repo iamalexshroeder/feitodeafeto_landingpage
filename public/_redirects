@@ -1,4 +1,4 @@
 # A loja virou a página inicial (/) e os produtos foram para /produtos/<produto>.
-# Os links antigos de /loja (já compartilhados) continuam funcionando. Formato aceito pelo Cloudflare Pages e pelo Netlify.
+# Os links antigos de /loja (já compartilhados) continuam funcionando. Formato lido pelo Cloudflare.
 /loja    /                     301
 /loja/*  /produtos/:splat      301
