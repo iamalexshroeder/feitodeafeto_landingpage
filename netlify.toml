@@ -1,5 +1,5 @@
-# Deploy na Netlify: site estático gerado pelo Astro em dist/.
-# A Content-Security-Policy é gerada no build (scripts/build-csp.mjs → dist/_headers).
+# Hospedagem antiga (Netlify), mantida só até o domínio apontar para o Cloudflare Pages.
+# Headers, CSP e cache saem no build em dist/_headers (scripts/build-csp.mjs); redirects em public/_redirects.
 
 [build]
   command = "npm run build"
@@ -8,48 +8,6 @@
 [build.environment]
   NODE_VERSION = "22"
 
-# Só a produção (feitodeafeto.com.br) é indexada pelo Google. Prévias de deploy e branches
-# continuam com noindex e robots.txt bloqueando, para não aparecerem na busca.
 [context.production.environment]
   SITE_URL = "https://feitodeafeto.com.br"
   PUBLIC_INDEXABLE = "true"
-
-# Segurança básica para todas as páginas.
-[[headers]]
-  for = "/*"
-  [headers.values]
-    X-Content-Type-Options = "nosniff"
-    Referrer-Policy = "strict-origin-when-cross-origin"
-    X-Frame-Options = "DENY"
-    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
-    Cross-Origin-Opener-Policy = "same-origin"
-    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()"
-
-# Arquivos com hash no nome (CSS/JS/fontes do build): cache de 1 ano.
-[[headers]]
-  for = "/_astro/*"
-  [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
-
-# Imagens e marca: 30 dias (os nomes não têm hash; ao trocar uma foto, o cache expira sozinho).
-[[headers]]
-  for = "/img/*"
-  [headers.values]
-    Cache-Control = "public, max-age=2592000, stale-while-revalidate=86400"
-
-[[headers]]
-  for = "/brand/*"
-  [headers.values]
-    Cache-Control = "public, max-age=2592000, stale-while-revalidate=86400"
-
-# A loja virou a página inicial (/) e os produtos foram para /produtos/<produto>.
-# Os links antigos de /loja (já compartilhados) continuam funcionando.
-[[redirects]]
-  from = "/loja"
-  to = "/"
-  status = 301
-
-[[redirects]]
-  from = "/loja/*"
-  to = "/produtos/:splat"
-  status = 301

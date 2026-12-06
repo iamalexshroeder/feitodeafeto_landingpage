@@ -55,11 +55,20 @@ Conteúdo e preços mudam em `src/data/content.ts`; contatos em `src/config/site
 - No celular, uma barra fixa "A partir de R$ 20,00 · Ver modelos" aparece depois do hero e some perto dos pedidos, do CTA final e do rodapé.
 - Cada clique em link do WhatsApp dispara `whatsapp_click` no `window.dataLayer` (`location`, `item`, `label`) e no Plausible, se instalado. Para medir: instalar o GTM/GA4 ou o Plausible e usar esse evento como conversão.
 
-## Publicar (Netlify)
+## Publicar (Cloudflare Pages)
 
-`netlify.toml` já define build, pasta e cabeçalhos (cache e segurança). No painel:
+O site é estático (`dist/`) e sai do GitHub: cada push na `main` publica a produção; outras branches viram prévias com `noindex`.
 
-1. Conectar o repositório.
-2. Variáveis: `SITE_URL` (domínio final) e, quando for indexar, `PUBLIC_INDEXABLE=true`.
-3. Configurar o domínio e o redirecionamento `www` ↔ sem `www`.
-4. Depois de publicar: testar o JSON-LD no Rich Results Test e enviar o sitemap no Search Console.
+- **Build:** `npm run build`, pasta `dist`, Node 22 (`.node-version`).
+- **Headers** (segurança, CSP com hash dos scripts e cache): gerados no build em `dist/_headers` por `scripts/build-csp.mjs`.
+- **Redirects** (`/loja` → `/`, `/loja/*` → `/produtos/*`): `public/_redirects`.
+- **Indexação:** no Cloudflare, o build da `main` liga `PUBLIC_INDEXABLE=true` sozinho (`astro.config.mjs`, via `CF_PAGES_BRANCH`). Não precisa de variável no painel. `SITE_URL` já cai em `https://feitodeafeto.com.br`.
+- Os arquivos `_headers` e `_redirects` também valem no Netlify; o `netlify.toml` fica só até o domínio terminar de migrar.
+
+Configurar pela primeira vez (painel do Cloudflare):
+
+1. Workers & Pages → Create → Pages → Connect to Git → repositório `feitodeafeto_landingpage`, branch `main`.
+2. Framework preset **Astro**; build command `npm run build`; output `dist`.
+3. Adicionar o domínio `feitodeafeto.com.br` ao Cloudflare (Add a domain, plano Free) e trocar os nameservers no Registro.br pelos que o Cloudflare indicar.
+4. No projeto do Pages → Custom domains: `feitodeafeto.com.br` e `www.feitodeafeto.com.br` (redirecionar o `www` para o domínio sem `www`).
+5. Depois de publicar: testar o JSON-LD no Rich Results Test e conferir o sitemap no Search Console.
