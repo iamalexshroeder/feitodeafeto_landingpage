@@ -183,6 +183,7 @@ const slots = order?.type === 'kit' ? [1, 2, 3] : [1];
                     data-price={s.price}
                     data-price-value={s.priceValue}
                     data-thumb={`/img/kit/kit-${s.id}-thumb.webp`}
+                    data-esgotados={s.esgotados?.join('|')}
                     class="peer sr-only"
                   />
                   {/* */}
@@ -252,6 +253,9 @@ const slots = order?.type === 'kit' ? [1, 2, 3] : [1];
                 />
               ))}
             </div>
+            {order?.type === 'kit' && (
+              <p class="text-small text-muted" data-kit-esgotados aria-live="polite" hidden></p>
+            )}
           </div>
         )}
 
@@ -379,6 +383,34 @@ const slots = order?.type === 'kit' ? [1, 2, 3] : [1];
     };
 
     scope.addEventListener('change', update);
+
+    // Kit: aromas esgotados no tamanho escolhido ficam travados nos campos (e saem da escolha, se estavam).
+    const avisoKit = box.querySelector<HTMLElement>('[data-kit-esgotados]');
+    const syncKit = () => {
+      const size = box.querySelector<HTMLInputElement>('input[data-size]:checked');
+      const esgotados = (size?.dataset.esgotados ?? '').split('|').filter(Boolean);
+      for (const s of selects) {
+        for (const o of s.options) {
+          if (!o.value) continue;
+          o.disabled = esgotados.includes(o.value);
+          o.textContent = o.disabled ? `${o.value} (esgotada)` : o.value;
+          if (o.disabled && s.value === o.value) s.value = '';
+        }
+        s.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      if (avisoKit) {
+        avisoKit.hidden = esgotados.length === 0;
+        avisoKit.textContent = esgotados.length
+          ? `Esgotados no tamanho ${size?.dataset.size}: ${list(esgotados)}.`
+          : '';
+      }
+    };
+    if (box.dataset.order === 'kit') {
+      box.addEventListener('change', (e) => {
+        if ((e.target as HTMLElement).matches('input[data-size]')) syncKit();
+      });
+      syncKit();
+    }
     update();
 
     // Adicionar à sacola: monta o item com o que está escolhido agora.

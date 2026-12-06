@@ -24,7 +24,12 @@ export interface KitSize {
   /** Valor numérico (R$) para o schema Product. */
   priceValue: number;
   saving: string;
+  /** Aromas esgotados neste tamanho (não aparecem como opção no kit). */
+  esgotados?: string[];
 }
+
+/** Aromas esgotados na vela de 40g (vale para a avulsa e para o kit de 40g). Para repor, tire da lista. */
+const esgotados40g = ['Baunilha', 'Cereja com Avelã', 'Morango com Champanhe'];
 
 /**
  * Modelos (formatos) da vela — preços do Figma (Landing › Modelos).
@@ -159,7 +164,7 @@ export const models: Model[] = [
     price: 'R$ 20,00',
     priceValue: 20,
     order: { type: 'single' },
-    esgotados: ['Baunilha', 'Cereja com Avelã', 'Morango com Champanhe'],
+    esgotados: esgotados40g,
     media: {
       kind: 'photo',
       // Começa num aroma disponível (Cereja com Avelã, Baunilha e Morango com Champanhe estão esgotados).
@@ -219,6 +224,7 @@ export const models: Model[] = [
           price: 'R$ 55,00',
           priceValue: 55,
           saving: 'Economize R$ 5',
+          esgotados: esgotados40g,
         },
       ],
     },

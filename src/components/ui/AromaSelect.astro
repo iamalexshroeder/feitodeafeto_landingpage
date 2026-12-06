@@ -66,7 +66,9 @@ const tintVar = {
         <span class="aroma-select__dot" aria-hidden="true" />
         <span class="flex flex-col">
           <span>{c.name}</span>
-          <span class="text-small text-muted">{c.family}</span>
+          <span class="text-small text-muted" data-family={c.family}>
+            {c.family}
+          </span>
         </span>
       </li>
     ))}
@@ -139,6 +141,10 @@ const tintVar = {
     cursor: pointer;
     color: var(--color-ink);
   }
+  .aroma-select__option.is-disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
   .aroma-select__option.is-active {
     background: var(--color-rosa-soft);
   }
@@ -184,7 +190,17 @@ const tintVar = {
       list.setAttribute('aria-activedescendant', options[active].id);
       options[active].scrollIntoView({ block: 'nearest' });
     };
+    // Opção travada no <select> (aroma esgotado no tamanho escolhido do kit): aparece apagada na lista.
+    const syncDisabled = () =>
+      options.forEach((o, i) => {
+        const off = select.options[i]?.disabled ?? false;
+        o.setAttribute('aria-disabled', String(off));
+        o.classList.toggle('is-disabled', off);
+        const fam = o.querySelector<HTMLElement>('[data-family]');
+        if (fam) fam.textContent = off ? 'Esgotada neste tamanho' : (fam.dataset.family ?? '');
+      });
     const render = () => {
+      syncDisabled();
       const i = Math.max(
         0,
         options.findIndex((o) => o.dataset.value === select.value),
@@ -218,6 +234,7 @@ const tintVar = {
       if (focusButton) button.focus({ preventScroll: true });
     };
     const choose = (i: number) => {
+      if (select.options[i]?.disabled) return;
       const value = options[i].dataset.value ?? '';
       if (select.value !== value) {
         select.value = value;
