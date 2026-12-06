@@ -55,20 +55,20 @@ Conteúdo e preços mudam em `src/data/content.ts`; contatos em `src/config/site
 - No celular, uma barra fixa "A partir de R$ 20,00 · Ver modelos" aparece depois do hero e some perto dos pedidos, do CTA final e do rodapé.
 - Cada clique em link do WhatsApp dispara `whatsapp_click` no `window.dataLayer` (`location`, `item`, `label`) e no Plausible, se instalado. Para medir: instalar o GTM/GA4 ou o Plausible e usar esse evento como conversão.
 
-## Publicar (Cloudflare Pages)
+## Publicar (Cloudflare Workers)
 
 O site é estático (`dist/`) e sai do GitHub: cada push na `main` publica a produção; outras branches viram prévias com `noindex`.
 
 - **Build:** `npm run build`, pasta `dist`, Node 22 (`.node-version`).
 - **Headers** (segurança, CSP com hash dos scripts e cache): gerados no build em `dist/_headers` por `scripts/build-csp.mjs`.
 - **Redirects** (`/loja` → `/`, `/loja/*` → `/produtos/*`): `public/_redirects`.
-- **Indexação:** no Cloudflare, o build da `main` liga `PUBLIC_INDEXABLE=true` sozinho (`astro.config.mjs`, via `CF_PAGES_BRANCH`). Não precisa de variável no painel. `SITE_URL` já cai em `https://feitodeafeto.com.br`.
+- **Projeto:** `feitodeafeto-landingpage` (Workers & Pages, só arquivos estáticos). `wrangler.jsonc` aponta a pasta `dist` para o `npx wrangler deploy` do Cloudflare.
+- **Indexação:** no Cloudflare, o build da `main` liga `PUBLIC_INDEXABLE=true` sozinho (`astro.config.mjs`, via `WORKERS_CI_BRANCH`). Não precisa de variável no painel. `SITE_URL` já cai em `https://feitodeafeto.com.br`.
 - Os arquivos `_headers` e `_redirects` também valem no Netlify; o `netlify.toml` fica só até o domínio terminar de migrar.
 
 Configurar pela primeira vez (painel do Cloudflare):
 
-1. Workers & Pages → Create → Pages → Connect to Git → repositório `feitodeafeto_landingpage`, branch `main`.
-2. Framework preset **Astro**; build command `npm run build`; output `dist`.
-3. Adicionar o domínio `feitodeafeto.com.br` ao Cloudflare (Add a domain, plano Free) e trocar os nameservers no Registro.br pelos que o Cloudflare indicar.
-4. No projeto do Pages → Custom domains: `feitodeafeto.com.br` e `www.feitodeafeto.com.br` (redirecionar o `www` para o domínio sem `www`).
-5. Depois de publicar: testar o JSON-LD no Rich Results Test e conferir o sitemap no Search Console.
+1. Workers & Pages → Create → importar o repositório `feitodeafeto_landingpage` (branch `main`). Build command `npm run build`; deploy command `npx wrangler deploy`.
+2. Adicionar o domínio `feitodeafeto.com.br` ao Cloudflare (Add a domain, plano Free) e trocar os nameservers no Registro.br pelos que o Cloudflare indicar.
+3. No projeto → Settings → Domains & Routes: `feitodeafeto.com.br` e `www.feitodeafeto.com.br` (redirecionar o `www` para o domínio sem `www`).
+4. Depois de publicar: testar o JSON-LD no Rich Results Test e conferir o sitemap no Search Console.

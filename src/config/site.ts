@@ -12,7 +12,7 @@ export const site = {
   ogImage: '/og-image.png',
   // Raster quadrado para o schema; os SVGs do logo ficam em /brand. Gerados por `npm run brand`.
   logo: '/brand/logo-512.png',
-  // Indexação: PUBLIC_INDEXABLE=true só na produção (branch main no Cloudflare Pages, ver astro.config.mjs);
+  // Indexação: PUBLIC_INDEXABLE=true só na produção (branch main no Cloudflare, ver astro.config.mjs);
   // prévias ficam com noindex.
   indexable: import.meta.env.PUBLIC_INDEXABLE === 'true',
   // WhatsApp de atendimento (formato internacional, só dígitos: 55 + DDD + número).

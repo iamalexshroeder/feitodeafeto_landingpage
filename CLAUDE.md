@@ -2,7 +2,7 @@
 
 Site da marca Feito de Afeto, construído a partir do design no Figma (via Figma MCP). Desde nov/2026 a página inicial (`/`) é a **loja** (Figma "E-commerce — nova versão"), com uma página por produto em `/produtos/<produto>`. A landing antiga saiu do site (fica no histórico do git e no Figma, página "Landing Page").
 
-> **Status:** marca **real** no ar (velas aromáticas artesanais em Santos/SP), com WhatsApp, Instagram e depoimentos de clientes reais. O `docs/briefing.md` é da fase conceitual: o conteúdo atual segue o Figma e `src/data/content.ts`. Não inventar claims, números ou depoimentos. Hospedagem: **Cloudflare Pages** (migrado do Netlify em dez/2026, por falta de créditos), publicando a cada push na `main`. Produção (feitodeafeto.com.br) **indexada** no Google: no Cloudflare o build da `main` liga `PUBLIC_INDEXABLE=true` (`astro.config.mjs`, via `CF_PAGES_BRANCH`); prévias de outras branches seguem com `noindex`. Segurança e cache: `scripts/build-csp.mjs` gera `dist/_headers` (headers de segurança, cache e CSP com os scripts inline por hash); redirects em `public/_redirects`. Agrupar mudanças antes de publicar. Ao chamar um serviço externo novo no navegador, incluir o domínio em `connect` nesse script. O rodapé traz "Feito de Afeto 2026 - Todos os direitos reservados." (decisão da dona, no lugar do antigo aviso "Projeto conceitual").
+> **Status:** marca **real** no ar (velas aromáticas artesanais em Santos/SP), com WhatsApp, Instagram e depoimentos de clientes reais. O `docs/briefing.md` é da fase conceitual: o conteúdo atual segue o Figma e `src/data/content.ts`. Não inventar claims, números ou depoimentos. Hospedagem: **Cloudflare Workers** com arquivos estáticos (projeto `feitodeafeto-landingpage`, `wrangler.jsonc`; migrado do Netlify em dez/2026, por falta de créditos), publicando a cada push na `main`. Produção (feitodeafeto.com.br) **indexada** no Google: no Cloudflare o build da `main` liga `PUBLIC_INDEXABLE=true` (`astro.config.mjs`, via `WORKERS_CI_BRANCH`); prévias de outras branches seguem com `noindex`. Segurança e cache: `scripts/build-csp.mjs` gera `dist/_headers` (headers de segurança, cache e CSP com os scripts inline por hash); redirects em `public/_redirects`. Agrupar mudanças antes de publicar. Ao chamar um serviço externo novo no navegador, incluir o domínio em `connect` nesse script. O rodapé traz "Feito de Afeto 2026 - Todos os direitos reservados." (decisão da dona, no lugar do antigo aviso "Projeto conceitual").
 
 ## Arquivos de contexto
 
@@ -64,7 +64,7 @@ Estrutura:
 - `src/components/ui/Button.astro` — botão (primary/secondary/ondark); repassa atributos `data-*`.
 - `src/components/sections/MobileCta.astro` — barra fixa de compra no celular ("A partir de… · Ver modelos").
 - Métrica: `Base.astro` dispara `whatsapp_click` no `dataLayer` (e no Plausible, se houver) a cada clique em link do WhatsApp. Sem script de terceiro no código.
-- `README.md` — setup, scripts, estrutura e deploy (Cloudflare Pages).
+- `README.md` — setup, scripts, estrutura e deploy (Cloudflare).
 - `src/components/sections/` — uma seção do Figma por arquivo.
 
 Comandos:

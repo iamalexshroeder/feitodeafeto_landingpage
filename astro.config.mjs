@@ -6,9 +6,11 @@ import tailwindcss from '@tailwindcss/vite';
 // URL canônica do site. Defina SITE_URL no ambiente de deploy.
 const site = process.env.SITE_URL ?? 'https://feitodeafeto.com.br';
 
-// Cloudflare Pages: o build da branch main é a produção (feitodeafeto.com.br) e é indexado; as prévias
-// das outras branches seguem com noindex. CF_PAGES e CF_PAGES_BRANCH vêm do próprio Cloudflare.
-if (process.env.CF_PAGES === '1' && process.env.CF_PAGES_BRANCH === 'main') {
+// Cloudflare: o build da branch main é a produção (feitodeafeto.com.br) e é indexado; as prévias das
+// outras branches seguem com noindex. Workers Builds informa a branch em WORKERS_CI_BRANCH (o Pages, em
+// CF_PAGES_BRANCH); as duas vêm do próprio Cloudflare.
+const branch = process.env.WORKERS_CI_BRANCH ?? process.env.CF_PAGES_BRANCH;
+if (branch === 'main') {
   process.env.PUBLIC_INDEXABLE ??= 'true';
 }
 

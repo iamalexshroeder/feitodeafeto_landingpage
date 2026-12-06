@@ -1,0 +1,15 @@
+// Hospedagem no Cloudflare (Workers Builds): só arquivos estáticos, sem código de servidor.
+// O build (npm run build) gera dist/, e "npx wrangler deploy" publica essa pasta.
+// dist/_headers (segurança, cache e CSP) e dist/_redirects (links antigos de /loja) valem aqui.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "feitodeafeto-landingpage",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "./dist",
+    // /produtos/vela-40g serve dist/produtos/vela-40g.html (URLs sem barra no fim, como no canonical).
+    "html_handling": "drop-trailing-slash",
+    // Página não encontrada: dist/404.html com status 404.
+    "not_found_handling": "404-page"
+  }
+}
