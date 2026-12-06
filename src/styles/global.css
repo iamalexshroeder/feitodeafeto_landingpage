@@ -229,3 +229,11 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Botão de compra de um aroma esgotado (card da vitrine e página do produto): travado, em rosa claro.
+ * Fora das camadas do Tailwind para vencer as cores da variante do botão (bordô e hover). */
+button[data-esgotada] {
+  background-color: var(--color-rosa-soft);
+  color: var(--color-bordo);
+  cursor: not-allowed;
+}

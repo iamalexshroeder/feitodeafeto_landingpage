@@ -64,8 +64,8 @@ export const lojaProdutos: LojaProduto[] = [
     detalhe: '40g',
     preco: 'R$ 20,00',
     pasta: '40g',
-    foto: '/img/40g/cereja-com-avela-640.webp',
-    alt: 'Vela de 40g Cereja com Avelã acesa',
+    foto: '/img/40g/pimenta-rosa-640.webp',
+    alt: 'Vela de 40g Pimenta Rosa acesa',
   },
   {
     slug: 'kit-3-velas',

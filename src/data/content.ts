@@ -43,6 +43,8 @@ export interface Model {
   /** Valor numérico (R$) para o schema Product. */
   priceValue?: number;
   status?: string;
+  /** Aromas esgotados neste modelo (nomes, como em candles): aparecem com a badge "Esgotada" e não vão para a sacola. */
+  esgotados?: string[];
   order?: { type: 'single' } | { type: 'kit'; sizes: KitSize[] };
   media:
     /** src = versão grande; a versão de celular é a mesma com sufixo -640 (scripts/build-images.mjs). */
@@ -157,10 +159,12 @@ export const models: Model[] = [
     price: 'R$ 20,00',
     priceValue: 20,
     order: { type: 'single' },
+    esgotados: ['Baunilha', 'Cereja com Avelã', 'Morango com Champanhe'],
     media: {
       kind: 'photo',
-      src: '/img/40g/cereja-com-avela.webp',
-      alt: 'Vela de 40g Cereja com Avelã acesa, em pote de vidro, com a rolha de cortiça ao lado',
+      // Começa num aroma disponível (Cereja com Avelã, Baunilha e Morango com Champanhe estão esgotados).
+      src: '/img/40g/pimenta-rosa.webp',
+      alt: 'Vela de 40g Pimenta Rosa acesa, em pote de vidro, com a rolha de cortiça ao lado',
       width: 1200,
       height: 1120,
       byAroma: {

@@ -2,6 +2,7 @@
 // Card de produto da loja — Figma "Modelo / …" (216:205): branco, raio 24, foto 258 × 280 (raio 16) com
 // etiqueta creme, nome, descrição, preço + tamanho e botão. Melhoria: miniaturas dos aromas no card —
 // escolher troca a foto e "Adicionar à sacola" já leva o aroma. O kit leva à página dele (tamanho + 3 aromas).
+// Aroma esgotado (model.esgotados): miniatura apagada; escolhido, mostra a badge "Esgotada" na foto e o botão trava.
 import Button from '../ui/Button.astro';
 import { candles } from '../../data/content';
 import { modeloDo, urlDo, type LojaProduto } from '../../data/loja';
@@ -15,8 +16,9 @@ const { produto: p, headingLevel = 3 } = Astro.props;
 const model = modeloDo(p);
 const Heading = headingLevel === 2 ? 'h2' : 'h3';
 const url = urlDo(p);
-const aromas = p.pasta ? candles.map((c) => ({ id: c.id, name: c.name })) : [];
-const inicial = p.pasta === '40g' ? 'cereja-com-avela' : 'pimenta-rosa';
+const esgotados = model.esgotados ?? [];
+const aromas = p.pasta ? candles.map((c) => ({ id: c.id, name: c.name, esgotado: esgotados.includes(c.name) })) : [];
+const inicial = aromas.find((a) => !a.esgotado)?.id ?? 'pimenta-rosa';
 const nomeInicial = candles.find((c) => c.id === inicial)?.name ?? '';
 ---
 
@@ -42,6 +44,11 @@ const nomeInicial = candles.find((c) => c.id === inicial)?.name ?? '';
     <span class="absolute top-3 left-3 rounded-full bg-creme px-3 py-1.5 text-label text-bordo-dark uppercase">
       {p.etiqueta}
     </span>
+    {esgotados.length > 0 && (
+      <span class="absolute top-3 right-3 rounded-full bg-ink px-3 py-1.5 text-label text-white uppercase" data-esgotada-badge hidden>
+        Esgotada
+      </span>
+    )}
   </a>
 
   <div class="flex flex-1 flex-col gap-2 px-2">
@@ -68,7 +75,7 @@ const nomeInicial = candles.find((c) => c.id === inicial)?.name ?? '';
         </p>
         <div class="flex gap-2">
           {aromas.map((a) => (
-            <label class="relative cursor-pointer" title={a.name}>
+            <label class:list={['relative cursor-pointer', a.esgotado && 'is-esgotado']} title={a.esgotado ? `${a.name} (esgotada)` : a.name}>
               <input
                 type="radio"
                 name={`${p.slug}-aroma`}
@@ -76,6 +83,7 @@ const nomeInicial = candles.find((c) => c.id === inicial)?.name ?? '';
                 checked={a.id === inicial}
                 class="peer sr-only"
                 data-aroma-id={a.id}
+                data-esgotado={a.esgotado ? '' : undefined}
               />
               <img
                 src={`/img/${p.pasta}/${a.id}-thumb.webp`}
@@ -86,7 +94,7 @@ const nomeInicial = candles.find((c) => c.id === inicial)?.name ?? '';
                 decoding="async"
                 class="size-8 rounded-full object-cover ring-1 ring-line transition-[box-shadow,transform] duration-200 peer-checked:ring-2 peer-checked:ring-bordo peer-checked:ring-offset-2 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-bordo hover:scale-110"
               />
-              <span class="sr-only">{a.name}</span>
+              <span class="sr-only">{a.esgotado ? `${a.name} (esgotada)` : a.name}</span>
             </label>
           ))}
         </div>
@@ -106,7 +114,10 @@ const nomeInicial = candles.find((c) => c.id === inicial)?.name ?? '';
   </div>
 
   {p.pasta ? (
-    <Button class="w-full! lg:min-h-14!" data-product-add="">
+    <Button
+      class="w-full! lg:min-h-14!"
+      data-product-add=""
+    >
       Adicionar à sacola
     </Button>
   ) : (
@@ -116,6 +127,14 @@ const nomeInicial = candles.find((c) => c.id === inicial)?.name ?? '';
   )}
 </article>
 
+<style>
+  /* Miniatura de aroma esgotado: apagada (continua clicável para ver a foto e a badge). */
+  .is-esgotado img {
+    opacity: 0.45;
+    filter: grayscale(0.6);
+  }
+</style>
+
 <script>
   import { add } from '../../scripts/cart';
   for (const card of document.querySelectorAll<HTMLElement>('[data-product]')) {
@@ -123,16 +142,29 @@ const nomeInicial = candles.find((c) => c.id === inicial)?.name ?? '';
     const nome = card.querySelector<HTMLElement>('[data-product-aroma]');
     const pasta = card.dataset.pasta;
     const escolhido = () => card.querySelector<HTMLInputElement>('input[data-aroma-id]:checked');
+    const badge = card.querySelector<HTMLElement>('[data-esgotada-badge]');
+    const btn = card.querySelector<HTMLButtonElement>('[data-product-add]');
+    const rotulo = btn?.textContent?.trim() ?? 'Adicionar à sacola';
+    // Aroma esgotado: badge na foto e botão travado com "Esgotada".
+    const sync = () => {
+      const esgotado = escolhido()?.hasAttribute('data-esgotado') ?? false;
+      if (badge) badge.hidden = !esgotado;
+      if (!btn) return;
+      btn.toggleAttribute('data-esgotada', esgotado);
+      btn.disabled = esgotado;
+      btn.textContent = esgotado ? 'Esgotada' : rotulo;
+    };
     card.addEventListener('change', () => {
       const r = escolhido();
       if (!r || !pasta) return;
       if (nome) nome.textContent = r.value;
       if (photo) photo.src = `/img/${pasta}/${r.dataset.aromaId}-640.webp`;
+      sync();
     });
-    const btn = card.querySelector<HTMLButtonElement>('[data-product-add]');
+    sync();
     btn?.addEventListener('click', () => {
       const r = escolhido();
-      if (!r || !pasta) return;
+      if (!r || !pasta || r.hasAttribute('data-esgotado')) return;
       add({
         key: `${card.dataset.model}|${r.value}`,
         title: card.dataset.title ?? '',
@@ -140,13 +172,9 @@ const nomeInicial = candles.find((c) => c.id === inicial)?.name ?? '';
         unit: Number(card.dataset.unit ?? 0),
         thumb: `/img/${pasta}/${r.dataset.aromaId}-thumb.webp`,
       });
-      const label = btn.textContent;
       btn.textContent = 'Adicionado à sacola';
       btn.disabled = true;
-      setTimeout(() => {
-        btn.textContent = label;
-        btn.disabled = false;
-      }, 1600);
+      setTimeout(sync, 1600);
     });
   }
 </script>

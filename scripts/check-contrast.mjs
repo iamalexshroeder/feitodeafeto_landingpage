@@ -81,6 +81,7 @@ const pairs = [
   ['white', 'hero-veu', 4.5, 'título do hero (celular, sobre o véu)'],
   ['erro', 'white', 4.5, 'mensagens de erro nos campos da sacola'],
   ['erro', 'creme', 4.5, 'mensagens de erro sobre o creme'],
+  ['white', 'ink', 4.5, 'badge "Esgotada" sobre a foto'],
   ['white', 'muted', 4.5, 'Quem faz no celular (painel cinza): textos brancos'],
   ['bordo', 'tint-cereja', 4.5, 'texto da faixa de ajuda (desktop)'],
   ['bordo-dark', 'tint-cereja', 4.5, 'título da faixa de ajuda (desktop)'],

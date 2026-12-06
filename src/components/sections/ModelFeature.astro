@@ -2,6 +2,8 @@
 // Bloco de modelo (formato) — Figma "Modelos / …" (25:82, 25:122, 25:163, kit 54:218; mobile 48:68…56:253):
 // imagem numa caixa colorida + texto, alternando de lado.
 // Compra: escolha do aroma (ou do tamanho + 3 aromas no kit) monta a mensagem pronta do WhatsApp.
+// Aroma esgotado (model.esgotados): miniatura apagada; escolhido, mostra a badge "Esgotada" na foto, trava
+// "Adicionar à sacola" e o link do WhatsApp vira "Avisar quando voltar".
 // Sem JS, o botão abre o WhatsApp com a mensagem padrão (sem aroma escolhido).
 import Button from '../ui/Button.astro';
 import AromaSelect from '../ui/AromaSelect.astro';
@@ -40,6 +42,7 @@ const gallery =
         .filter((c) => byAroma[c.name])
         .map((c) => ({
           name: c.name,
+          esgotado: (model.esgotados ?? []).includes(c.name),
           thumb: byAroma[c.name].thumb ?? byAroma[c.name].src.replace('.webp', '-thumb.webp'),
         }))
     : [];
@@ -114,6 +117,15 @@ const slots = order?.type === 'kit' ? [1, 2, 3] : [1];
               data-aromas={aroma}
             />
           ))}
+      {(model.esgotados?.length ?? 0) > 0 && (
+        <span
+          class="absolute top-4 right-4 z-10 rounded-full bg-ink px-3 py-1.5 text-label text-white uppercase"
+          data-esgotada-badge
+          hidden
+        >
+          Esgotada
+        </span>
+      )}
       {model.media.kind === 'placeholder' && (
         <div class="flex max-w-[280px] flex-col items-center gap-4 text-center">
           <img src="/brand/logo.svg" alt="" width="120" height="96" loading="lazy" class="w-28 opacity-60" />
@@ -199,7 +211,10 @@ const slots = order?.type === 'kit' ? [1, 2, 3] : [1];
             </legend>
             <div class="grid w-full grid-cols-5 gap-2 sm:flex sm:w-auto">
               {gallery.map((g) => (
-                <label class="thumb group relative block cursor-pointer" title={g.name}>
+                <label
+                  class:list={['thumb group relative block cursor-pointer', g.esgotado && 'is-esgotado']}
+                  title={g.esgotado ? `${g.name} (esgotada)` : g.name}
+                >
                   <input
                     type="radio"
                     name={`${model.id}-aroma`}
@@ -207,6 +222,7 @@ const slots = order?.type === 'kit' ? [1, 2, 3] : [1];
                     checked={g.name === defaultAroma}
                     class="peer sr-only"
                     data-aroma-radio
+                    data-esgotado={g.esgotado ? '' : undefined}
                   />
                   <img
                     src={g.thumb}
@@ -217,7 +233,7 @@ const slots = order?.type === 'kit' ? [1, 2, 3] : [1];
                     decoding="async"
                     class="aspect-square w-full rounded-lg object-cover ring-1 ring-line transition-[box-shadow,transform] duration-300 ease-[var(--ease-out-soft)] peer-checked:ring-2 peer-checked:ring-bordo peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-bordo sm:size-12 group-hover:-translate-y-0.5 group-hover:scale-[1.06] group-hover:shadow-[0_8px_16px_-8px_rgb(42_20_24/0.4)] group-active:scale-95"
                   />
-                  <span class="sr-only">{g.name}</span>
+                  <span class="sr-only">{g.esgotado ? `${g.name} (esgotada)` : g.name}</span>
                 </label>
               ))}
             </div>
@@ -247,7 +263,10 @@ const slots = order?.type === 'kit' ? [1, 2, 3] : [1];
               {price}
             </p>
           </div>
-          <Button class="sm:order-1" data-add-to-cart="">
+          <Button
+            class="sm:order-1"
+            data-add-to-cart=""
+          >
             Adicionar à sacola
           </Button>
         </div>
@@ -261,7 +280,7 @@ const slots = order?.type === 'kit' ? [1, 2, 3] : [1];
           data-order-cta=""
           data-track-item={model.id}
         >
-          Ou peça só este direto pelo WhatsApp<span class="sr-only"> (abre o WhatsApp)</span>
+          <span data-order-cta-text>Ou peça só este direto pelo WhatsApp</span><span class="sr-only"> (abre o WhatsApp)</span>
         </a>
 
         <p class="-mt-4 text-small text-muted max-sm:text-center">
@@ -300,6 +319,11 @@ const slots = order?.type === 'kit' ? [1, 2, 3] : [1];
     opacity: 1;
     transform: none;
   }
+  /* Miniatura de aroma esgotado: apagada (continua clicável para ver a foto e a badge). */
+  .is-esgotado img {
+    opacity: 0.45;
+    filter: grayscale(0.6);
+  }
 </style>
 
 <script>
@@ -316,6 +340,11 @@ const slots = order?.type === 'kit' ? [1, 2, 3] : [1];
     // A galeria de aromas fica no banner (fora do bloco do pedido), no mesmo <article>.
     const scope = box.closest('article') ?? box;
     const nameEl = box.querySelector<HTMLElement>('[data-aroma-name]');
+    const badge = scope.querySelector<HTMLElement>('[data-esgotada-badge]');
+    const ctaText = cta?.querySelector<HTMLElement>('[data-order-cta-text]');
+    const ctaPadrao = ctaText?.textContent ?? '';
+    const addBtn = box.querySelector<HTMLButtonElement>('[data-add-to-cart]');
+    const rotulo = addBtn?.textContent?.trim() ?? 'Adicionar à sacola';
     if (!cta) return;
 
     const update = () => {
@@ -336,6 +365,16 @@ const slots = order?.type === 'kit' ? [1, 2, 3] : [1];
           ? `Olá! Quero encomendar a ${box.dataset.name} no aroma ${chosen[0]}.`
           : `Olá! Quero encomendar a ${box.dataset.name}. Quais aromas estão disponíveis?`;
       }
+      // Aroma esgotado: badge na foto, botão travado e o WhatsApp vira pedido de aviso.
+      const esgotado = radio?.hasAttribute('data-esgotado') ?? false;
+      if (badge) badge.hidden = !esgotado;
+      if (addBtn) {
+        addBtn.toggleAttribute('data-esgotada', esgotado);
+        addBtn.disabled = esgotado;
+        addBtn.textContent = esgotado ? 'Esgotada' : rotulo;
+      }
+      if (esgotado) text = `Olá! Vi que a ${box.dataset.name} no aroma ${chosen[0]} está esgotada. Pode me avisar quando voltar?`;
+      if (ctaText) ctaText.textContent = esgotado ? 'Avisar quando voltar, pelo WhatsApp' : ctaPadrao;
       cta.href = `https://wa.me/${box.dataset.phone}?text=${encodeURIComponent(text)}`;
     };
 
@@ -343,8 +382,8 @@ const slots = order?.type === 'kit' ? [1, 2, 3] : [1];
     update();
 
     // Adicionar à sacola: monta o item com o que está escolhido agora.
-    const addBtn = box.querySelector<HTMLButtonElement>('[data-add-to-cart]');
     addBtn?.addEventListener('click', () => {
+      if (addBtn.hasAttribute('data-esgotada')) return;
       const chosen = selects.map((s) => s.value);
       if (box.dataset.order === 'kit') {
         const size = box.querySelector<HTMLInputElement>('input[data-size]:checked');
@@ -370,13 +409,9 @@ const slots = order?.type === 'kit' ? [1, 2, 3] : [1];
         });
       }
       // retorno no próprio botão
-      const label = addBtn.textContent;
       addBtn.textContent = 'Adicionado à sacola';
       addBtn.disabled = true;
-      setTimeout(() => {
-        addBtn.textContent = label;
-        addBtn.disabled = false;
-      }, 1400);
+      setTimeout(update, 1400);
     });
   });
 
