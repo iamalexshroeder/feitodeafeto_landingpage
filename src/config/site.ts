@@ -25,6 +25,15 @@ export const site = {
   city: 'Santos',
   region: 'SP',
   payment: 'Pix',
+  // Pix da loja: o último passo da sacola gera o QR code e o "copia e cola" com o valor das velas
+  // (frete a combinar). Chave: CPF/CNPJ só números, e-mail, celular "+5513…" ou chave aleatória.
+  // Vazia = a sacola esconde o bloco do Pix e o pagamento segue combinado no WhatsApp.
+  pix: {
+    key: '38389419-1a3a-47ab-adaa-da86b8070cf3',
+    // Nome de quem recebe (até 25 caracteres) e cidade (até 15), sem precisar de acento.
+    name: 'Feito de Afeto',
+    city: 'Santos',
+  },
   areaServed: ['Santos', 'São Vicente', 'Guarujá', 'Praia Grande', 'Cubatão'],
 } as const;
 

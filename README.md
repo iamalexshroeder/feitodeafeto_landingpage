@@ -50,6 +50,7 @@ Conteúdo e preços mudam em `src/data/content.ts`; contatos em `src/config/site
 ## Conversão e métrica
 
 - **Sacola:** `src/scripts/cart.ts` (itens, total, mensagem, dados salvos no localStorage) + `src/components/cart/CartDrawer.astro` (painel em 3 passos). O pedido sai como mensagem pronta no WhatsApp.
+- **Pix:** com a chave preenchida em `site.pix` (`src/config/site.ts`), o último passo da sacola mostra o QR code e o "copia e cola" com o valor das velas (frete a combinar). Gerado no navegador por `src/scripts/pix.ts` (BR Code estático do Banco Central + `qrcode-generator`); sem servidor e sem taxa: o pagamento é conferido no app do banco. Chave vazia = bloco escondido.
 
 - Todo CTA leva ao WhatsApp com mensagem pronta. Nos modelos, a escolha de aroma (e de tamanho no kit) entra na mensagem.
 - No celular, uma barra fixa "A partir de R$ 20,00 · Ver modelos" aparece depois do hero e some perto dos pedidos, do CTA final e do rodapé.

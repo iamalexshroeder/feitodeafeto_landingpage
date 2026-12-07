@@ -63,6 +63,7 @@ Estrutura:
 - `src/styles/global.css` — tokens do Figma (cores, tints, estilos de texto fluidos, `container-page`) e fonte Inter self-hosted.
 - `src/components/ui/Button.astro` — botão (primary/secondary/ondark); repassa atributos `data-*`.
 - `src/components/sections/MobileCta.astro` — barra fixa de compra no celular ("A partir de… · Ver modelos").
+- Pix: `site.pix` (chave, nome, cidade) + `src/scripts/pix.ts` geram o QR code e o "copia e cola" no último passo da sacola (`CartDrawer.astro`), com o valor das velas; frete a combinar. Chave vazia esconde o bloco.
 - Métrica: `Base.astro` dispara `whatsapp_click` no `dataLayer` (e no Plausible, se houver) a cada clique em link do WhatsApp. Sem script de terceiro no código.
 - `README.md` — setup, scripts, estrutura e deploy (Cloudflare).
 - `src/components/sections/` — uma seção do Figma por arquivo.

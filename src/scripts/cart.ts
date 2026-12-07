@@ -1,6 +1,6 @@
 // Sacola de compras (só no navegador): guarda os itens e os dados de entrega no próprio aparelho
-// (localStorage) e monta a mensagem do pedido para o WhatsApp. Sem servidor e sem pagamento online:
-// o pedido é confirmado e pago (Pix) na conversa.
+// (localStorage) e monta a mensagem do pedido para o WhatsApp. Sem servidor: o Pix (QR code com o valor
+// das velas, ver pix.ts) é conferido pela loja no app do banco, e o frete é combinado na conversa.
 
 export interface CartItem {
   /** Chave única da combinação (modelo + tamanho + aromas) — itens iguais somam quantidade. */
@@ -103,8 +103,8 @@ export function setCustomer(data: Partial<Customer>) {
   write(CUSTOMER_KEY, customer);
 }
 
-/** Mensagem do pedido para o WhatsApp. */
-export function orderMessage(): string {
+/** Mensagem do pedido para o WhatsApp. `pix`: a sacola mostrou o QR code do Pix com o valor das velas. */
+export function orderMessage(pix = false): string {
   const lines = items.map((i) => `• ${i.qty}× ${i.title}${i.detail ? ` — ${i.detail}` : ''} (${brl(i.unit * i.qty)})`);
   const c = customer;
   const street = [c.address.trim(), c.number.trim()].filter(Boolean).join(', ');
@@ -112,12 +112,12 @@ export function orderMessage(): string {
   return [
     'Olá! Quero fazer este pedido:',
     ...lines,
-    `Total: ${brl(total())} (sem a entrega)`,
+    `Total: ${brl(total())} (frete a combinar)`,
     c.name.trim() && `Nome: ${c.name.trim()}`,
     where && `Endereço de entrega: ${where}`,
     c.cep.trim() && `CEP: ${c.cep.trim()}`,
     c.notes.trim() && `Observações: ${c.notes.trim()}`,
-    'Pagamento via Pix.',
+    pix ? 'Pagamento via Pix pelo QR code do site: envio o comprovante aqui.' : 'Pagamento via Pix.',
   ]
     .filter(Boolean)
     .join('\n');

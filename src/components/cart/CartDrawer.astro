@@ -1,11 +1,13 @@
 ---
 // Sacola: painel lateral (<dialog>) em 3 passos — 1. Sacola, 2. Entrega, 3. Revisar e enviar.
-// O pedido sai como mensagem pronta no WhatsApp; pagamento (Pix) e entrega são combinados na conversa.
+// O pedido sai como mensagem pronta no WhatsApp. Com a chave Pix em site.pix, o último passo mostra o QR
+// code e o "copia e cola" com o valor das velas (frete a combinar na conversa).
 // Abre por qualquer elemento com [data-open-cart]. Sem JS, nada disso aparece (os botões diretos de
 // WhatsApp continuam funcionando).
 import { site } from '../../config/site';
 
 const steps = ['Sacola', 'Entrega', 'Enviar'];
+const pix = Boolean(site.pix.key);
 ---
 
 <div class="cart-toast" role="status" aria-live="polite" data-cart-toast>
@@ -74,7 +76,7 @@ const steps = ['Sacola', 'Entrega', 'Enviar'];
           <hr class="ticket__rule" />
           <div class="flex items-baseline justify-between gap-4">
             <span class="font-semibold text-ink">
-              Total <span class="text-small font-normal text-muted">(sem a entrega)</span>
+              Total <span class="text-small font-normal text-muted">(frete a combinar)</span>
             </span>
             <span class="text-title text-ink" data-cart-total aria-live="polite">
               R$ 0,00
@@ -260,29 +262,75 @@ const steps = ['Sacola', 'Entrega', 'Enviar'];
             <hr class="ticket__rule" />
             <div class="flex items-baseline justify-between gap-4">
               <span class="font-semibold text-ink">
-                Total <span class="text-small font-normal text-muted">(sem a entrega)</span>
+                Total <span class="text-small font-normal text-muted">(frete a combinar)</span>
               </span>
               <span class="text-title text-ink" data-cart-total-review></span>
             </div>
             <p class="text-small text-muted" data-cart-where></p>
           </div>
         </div>
+        {
+          pix && (
+            <div class="pix" data-pix aria-labelledby="pix-titulo" role="group">
+              <p id="pix-titulo" class="text-label text-bordo uppercase">
+                Pague com Pix
+              </p>
+              <div class="pix__row">
+                <div class="pix__qr" data-pix-qr />
+                <div class="flex min-w-0 flex-col gap-1">
+                  <p class="text-small text-muted">Valor das velas</p>
+                  <p class="text-title text-ink" data-pix-amount />
+                  <p class="text-small text-muted">
+                    No app do banco, escolha Pix e leia o QR code ou cole o código abaixo. O frete é a combinar.
+                  </p>
+                </div>
+              </div>
+              <label class="cart__field">
+                <span>Pix copia e cola</span>
+                <input readonly class="pix__code" data-pix-code spellcheck="false" />
+              </label>
+              <button type="button" class="cart__btn cart__btn--ghost w-full" data-pix-copy>
+                Copiar código Pix
+              </button>
+              <p class="cart__hint text-center" aria-live="polite" data-pix-status />
+            </div>
+          )
+        }
         <div class="flex flex-col gap-3">
           <p class="text-label uppercase text-muted">Próximos passos</p>
-          <ol class="flex flex-col gap-3">
-            <li class="cart__next">
-              <span>1</span>Você envia o pedido pelo WhatsApp (a mensagem já vai pronta).
-            </li>
-            <li class="cart__next">
-              <span>2</span>A gente confirma os aromas, o prazo e o valor da entrega.
-            </li>
-            <li class="cart__next">
-              <span>3</span>Você paga via {site.payment} e a gente produz as suas velas à mão.
-            </li>
-            <li class="cart__next">
-              <span>4</span>Entregamos em {site.delivery}, prontas para acender ou presentear.
-            </li>
-          </ol>
+          {
+            pix ? (
+              <ol class="flex flex-col gap-3">
+                <li class="cart__next">
+                  <span>1</span>Você paga o valor das velas com o Pix acima.
+                </li>
+                <li class="cart__next">
+                  <span>2</span>Envia o pedido e o comprovante pelo WhatsApp (a mensagem já vai pronta).
+                </li>
+                <li class="cart__next">
+                  <span>3</span>A gente confirma os aromas e o prazo, combina o frete e produz as suas velas à mão.
+                </li>
+                <li class="cart__next">
+                  <span>4</span>Entregamos em {site.delivery}, prontas para acender ou presentear.
+                </li>
+              </ol>
+            ) : (
+              <ol class="flex flex-col gap-3">
+                <li class="cart__next">
+                  <span>1</span>Você envia o pedido pelo WhatsApp (a mensagem já vai pronta).
+                </li>
+                <li class="cart__next">
+                  <span>2</span>A gente confirma os aromas, o prazo e o frete.
+                </li>
+                <li class="cart__next">
+                  <span>3</span>Você paga via {site.payment} e a gente produz as suas velas à mão.
+                </li>
+                <li class="cart__next">
+                  <span>4</span>Entregamos em {site.delivery}, prontas para acender ou presentear.
+                </li>
+              </ol>
+            )
+          }
         </div>
       </div>
     </section>
@@ -557,6 +605,41 @@ const steps = ['Sacola', 'Entrega', 'Enviar'];
       transform: rotate(360deg);
     }
   }
+  /* Pix: QR code (branco, com margem própria) ao lado do valor; no celular estreito, um embaixo do outro. */
+  .pix {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px;
+    border-radius: 24px;
+    background: var(--color-white);
+    box-shadow: inset 0 0 0 1px var(--color-line);
+  }
+  .pix__row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .pix__qr {
+    flex: none;
+    width: 160px;
+    aspect-ratio: 1;
+  }
+  .pix__qr :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .cart__field .pix__code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    text-overflow: ellipsis;
+  }
+  @media (width < 400px) {
+    .pix__row {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
   .cart__hint {
     color: var(--color-muted);
     font-size: var(--text-small);
@@ -735,6 +818,7 @@ const steps = ['Sacola', 'Entrega', 'Enviar'];
     track,
   } from '../../scripts/cart';
   import { site } from '../../config/site';
+  import { pixPayload, qrSvg } from '../../scripts/pix';
 
   const dialog = document.querySelector<HTMLDialogElement>('dialog[data-cart]');
   if (dialog) {
@@ -816,6 +900,38 @@ const steps = ['Sacola', 'Entrega', 'Enviar'];
     const today = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
     dialog.querySelectorAll<HTMLElement>('[data-ticket-date]').forEach((el) => (el.textContent = today));
 
+    // Pix: QR code e "copia e cola" com o valor das velas, refeitos a cada revisão (o total pode ter mudado).
+    const pixBox = dialog.querySelector<HTMLElement>('[data-pix]');
+    const pixCode = pixBox?.querySelector<HTMLInputElement>('[data-pix-code]');
+    const pixStatus = pixBox?.querySelector<HTMLElement>('[data-pix-status]');
+    const renderPix = () => {
+      if (!pixBox || !pixCode) return;
+      const amount = total();
+      const code = pixPayload({ ...site.pix, amount });
+      if (pixCode.value === code) return;
+      pixCode.value = code;
+      pixBox.querySelector<HTMLElement>('[data-pix-amount]')!.textContent = brl(amount);
+      pixBox.querySelector<HTMLElement>('[data-pix-qr]')!.innerHTML = qrSvg(code, `QR code Pix de ${brl(amount)}`);
+      if (pixStatus) pixStatus.textContent = '';
+    };
+    pixBox?.querySelector<HTMLButtonElement>('[data-pix-copy]')?.addEventListener('click', async () => {
+      if (!pixCode || !pixStatus) return;
+      try {
+        await navigator.clipboard.writeText(pixCode.value);
+        pixStatus.textContent = 'Código copiado. Agora é só colar no app do banco.';
+      } catch {
+        // navegadores sem a API de área de transferência (ou que a bloqueiam): cópia pela seleção
+        pixCode.focus();
+        pixCode.select();
+        pixCode.setSelectionRange(0, pixCode.value.length);
+        pixStatus.textContent = document.execCommand('copy')
+          ? 'Código copiado. Agora é só colar no app do banco.'
+          : 'Selecionamos o código: copie e cole no app do banco.';
+      }
+      track('pix_copy', { value: total() });
+    });
+    pixCode?.addEventListener('focus', () => pixCode.select());
+
     const renderReview = () => {
       dialog.querySelector<HTMLElement>('[data-cart-total-review]')!.textContent = brl(total());
       summary.replaceChildren(
@@ -839,7 +955,8 @@ const steps = ['Sacola', 'Entrega', 'Enviar'];
       where.textContent =
         [c.name && `Para ${c.name}`, place && `entrega em ${place}`].filter(Boolean).join(' · ') ||
         'Sem dados de entrega: a gente combina no WhatsApp.';
-      send.href = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(orderMessage())}`;
+      send.href = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(orderMessage(Boolean(pixBox)))}`;
+      renderPix();
     };
 
     // campos obrigatórios: marca os que faltam, mostra a mensagem e leva o foco ao primeiro
