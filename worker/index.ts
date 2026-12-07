@@ -45,6 +45,45 @@ const CHAVE = /^(100g|40g|floral)\|[\p{L} ]{2,40}$/u;
 const CODIGO = /^[A-Z0-9]{6,12}$/;
 const STATUS = ['pago', 'entregue', 'cancelado'] as const;
 
+// Banco novo (o deploy cria vazio): tabelas e estoque inicial, uma vez por instância. Tudo "IF NOT EXISTS" /
+// "OR IGNORE": rodar de novo não muda nada (nem apaga o estoque já mexido pelo painel). Igual a migrations/0001.
+const ESTOQUE_INICIAL: [string, number][] = [
+  ['100g|Pimenta Rosa', 4],
+  ['100g|Baunilha', 1],
+  ['100g|Morango com Champanhe', 1],
+  ['100g|Perfume das Fadas', 10],
+  ['100g|Cereja com Avelã', 4],
+  ['40g|Pimenta Rosa', 4],
+  ['40g|Baunilha', 0],
+  ['40g|Morango com Champanhe', 0],
+  ['40g|Perfume das Fadas', 1],
+  ['40g|Cereja com Avelã', 1],
+  ['floral|Pimenta Rosa', 0],
+  ['floral|Baunilha', 0],
+  ['floral|Morango com Champanhe', 0],
+  ['floral|Perfume das Fadas', 0],
+  ['floral|Cereja com Avelã', 0],
+];
+let pronto: Promise<unknown> | null = null;
+function prepararBanco(env: Env) {
+  pronto ??= env.DB.batch([
+    env.DB.prepare(
+      "CREATE TABLE IF NOT EXISTS estoque (chave TEXT PRIMARY KEY, qtd INTEGER NOT NULL CHECK (qtd >= 0), atualizado TEXT NOT NULL DEFAULT (datetime('now')))",
+    ),
+    env.DB.prepare(
+      "CREATE TABLE IF NOT EXISTS pedidos (id INTEGER PRIMARY KEY AUTOINCREMENT, codigo TEXT NOT NULL UNIQUE, criado TEXT NOT NULL DEFAULT (datetime('now')), status TEXT NOT NULL DEFAULT 'reservado', itens TEXT NOT NULL, baixa TEXT NOT NULL DEFAULT '[]', total REAL NOT NULL DEFAULT 0, cliente TEXT NOT NULL DEFAULT '')",
+    ),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS pedidos_criado ON pedidos (criado DESC)'),
+    ...ESTOQUE_INICIAL.map(([chave, qtd]) =>
+      env.DB.prepare('INSERT OR IGNORE INTO estoque (chave, qtd) VALUES (?, ?)').bind(chave, qtd),
+    ),
+  ]).catch((e) => {
+    pronto = null; // tenta de novo na próxima requisição
+    throw e;
+  });
+  return pronto;
+}
+
 const json = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), {
     status,
@@ -193,6 +232,7 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const rota = new URL(request.url).pathname.replace(/\/$/, '');
     try {
+      if (rota.startsWith('/api/')) await prepararBanco(env);
       if (rota === '/api/estoque' && request.method === 'GET') return json({ estoque: mapa(await lerEstoque(env)) });
       if (rota === '/api/pedido' && request.method === 'POST') return await novoPedido(request, env);
       if (rota.startsWith('/api/painel')) return await painel(request, env, rota);

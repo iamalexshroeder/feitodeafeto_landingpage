@@ -17,12 +17,14 @@
     // Página não encontrada: dist/404.html com status 404.
     "not_found_handling": "404-page"
   },
-  // Banco da loja: estoque e pedidos (migrations/). A senha do painel é o secret PAINEL_SENHA (painel do Cloudflare).
+  // Banco da loja: estoque e pedidos. Sem database_id de propósito: no primeiro deploy o Cloudflare cria o
+  // banco na conta do projeto (provisionamento automático) e o liga ao Worker; as tabelas e o estoque inicial
+  // o próprio Worker cria no primeiro acesso (worker/index.ts › prepararBanco, igual a migrations/0001).
+  // A senha do painel é o secret PAINEL_SENHA (painel do Cloudflare).
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "feitodeafeto-loja",
-      "database_id": "4377ba55-7086-47de-a766-04a6db9c5f27",
       "migrations_dir": "migrations"
     }
   ]

@@ -58,11 +58,11 @@ Estoque e pedidos ficam no banco da loja (Cloudflare D1) e são mexidos pelo **p
 
 ## Estoque, pedidos e painel
 
-- **Banco:** D1 `feitodeafeto-loja` (estoque por vela e pedidos), tabelas em `migrations/`.
+- **Banco:** D1 `feitodeafeto-loja` (estoque por vela e pedidos). Criado pelo próprio deploy na conta do projeto (o `wrangler.jsonc` não fixa o ID); as tabelas e o estoque inicial o Worker cria no primeiro acesso (`prepararBanco`, igual a `migrations/0001`).
 - **API:** `worker/index.ts`, só em `/api/*`: `GET /api/estoque` (público), `POST /api/pedido` (a sacola reserva as velas ao enviar pelo WhatsApp; tudo ou nada, e reenviar o mesmo nº não baixa de novo) e `/api/painel/*` (com senha).
 - **Painel:** `/painel` (noindex, fora do sitemap). Ajusta o estoque (salva na hora) e lista os pedidos: marcar pago → entregue, ou cancelar (devolve as velas). Pedido que chegou sem estoque aparece como "Sem estoque · combinar".
 - **Senha:** secret `PAINEL_SENHA` (12+ caracteres) em Workers & Pages › `feitodeafeto-landingpage` › Settings › Variables and Secrets. Local: `.dev.vars` (fora do git).
-- **Teste local da API:** `npm run build`, `npx wrangler d1 migrations apply feitodeafeto-loja --local` e `npx wrangler dev`. O `npm run dev` não tem API: usa os números de `src/data/estoque.ts`.
+- **Teste local da API:** `npm run build` e `npx wrangler dev` (o banco local se monta sozinho; não rodar `npm run build` com o `wrangler dev` aberto — reinicie depois). O `npm run dev` não tem API: usa os números de `src/data/estoque.ts`.
 - O estoque não baixa em pedido feito direto pelo WhatsApp (sem a sacola): ajustar no painel.
 
 ## Publicar (Cloudflare Workers)
