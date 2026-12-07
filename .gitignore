@@ -14,3 +14,7 @@ assets/_remover/
 .claude/
 skills-lock.json
 docs/figma-alteracoes/
+
+# Segredos locais do Worker (wrangler dev)
+.dev.vars
+.wrangler/

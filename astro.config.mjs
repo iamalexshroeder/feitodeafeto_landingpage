@@ -19,6 +19,6 @@ export default defineConfig({
   trailingSlash: 'never',
   // CSS embutido no HTML: página única, evita a requisição que bloqueia a renderização.
   build: { format: 'file', inlineStylesheets: 'always' },
-  integrations: [sitemap({ filter: (page) => !page.includes('/404') })],
+  integrations: [sitemap({ filter: (page) => !page.includes('/404') && !page.includes('/painel') })],
   vite: { plugins: [tailwindcss()] },
 });

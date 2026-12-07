@@ -248,6 +248,7 @@ const pix = Boolean(site.pix.key);
     <!-- 3. Revisar e enviar -->
     <section class="cart__body" data-step="2" aria-label="Revisar e enviar" hidden>
       <div class="flex flex-col gap-6">
+        <p class="cart__aviso" role="alert" data-cart-excedente hidden></p>
         <div class="ticket">
           <div class="flex flex-col gap-4">
             <div class="flex items-start justify-between gap-4">
@@ -640,6 +641,15 @@ const pix = Boolean(site.pix.key);
       align-items: flex-start;
     }
   }
+  /* Estoque mudou durante a compra: aviso no topo da revisão (bordô sobre rosa claro). */
+  .cart__aviso {
+    padding: 16px;
+    border-radius: 16px;
+    background: var(--color-rosa-soft);
+    color: var(--color-bordo);
+    font-size: var(--text-small);
+    font-weight: 600;
+  }
   .cart__hint {
     color: var(--color-muted);
     font-size: var(--text-small);
@@ -812,6 +822,10 @@ const pix = Boolean(site.pix.key);
     count,
     getCustomer,
     getItems,
+    atualizarEstoque,
+    enviarPedido,
+    excedentes,
+    novoCodigo,
     orderMessage,
     setCustomer,
     setQty,
@@ -845,6 +859,26 @@ const pix = Boolean(site.pix.key);
     const nextLabel = $<HTMLElement>('[data-cart-next-label]');
     const clearLabel = $<HTMLElement>('[data-cart-clear-label]');
     let step = 0;
+    // Número do pedido: um por revisão (vai na mensagem e no painel; reenviar o mesmo não baixa duas vezes).
+    let codigo = novoCodigo();
+    const excedenteEl = $<HTMLElement>('[data-cart-excedente]');
+    // Antes de enviar: confere o estoque de agora. Se alguma vela acabou, avisa e trava o envio.
+    const conferirEstoque = () => {
+      const falta = excedentes();
+      excedenteEl.hidden = falta.length === 0;
+      excedenteEl.textContent = falta.length
+        ? `Enquanto você montava a sacola, o estoque mudou: ${falta
+            .map(({ chave, resta }) => {
+              const [tam, aroma] = chave.split('|');
+              const nome = tam === 'floral' ? `${aroma} (floral)` : `${aroma} de ${tam}`;
+              return resta <= 0 ? `${nome} esgotou` : `${nome}: só ${resta === 1 ? 'resta 1' : `restam ${resta}`}`;
+            })
+            .join('; ')}. Volte à sacola e ajuste.`
+        : '';
+      if (step === 2) send.hidden = falta.length > 0;
+      const pix = dialog.querySelector<HTMLElement>('[data-pix]');
+      if (pix) pix.hidden = falta.length > 0;
+    };
     let lastChanged = '';
 
     const renderList = () => {
@@ -956,7 +990,7 @@ const pix = Boolean(site.pix.key);
       where.textContent =
         [c.name && `Para ${c.name}`, place && `entrega em ${place}`].filter(Boolean).join(' · ') ||
         'Sem dados de entrega: a gente combina no WhatsApp.';
-      send.href = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(orderMessage(Boolean(pixBox)))}`;
+      send.href = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(orderMessage(Boolean(pixBox), codigo))}`;
       renderPix();
     };
 
@@ -1002,7 +1036,12 @@ const pix = Boolean(site.pix.key);
       send.hidden = step !== 2;
       clearBtn.hidden = step !== 0;
       nextLabel.textContent = step === 0 ? 'Continuar' : 'Revisar pedido';
-      if (step === 2) renderReview();
+      if (step === 2) {
+        codigo = novoCodigo();
+        renderReview();
+        conferirEstoque();
+        void atualizarEstoque().then(conferirEstoque);
+      }
       if (step === 1) track('begin_checkout', { value: total(), items: count() });
       if (step !== 1)
         panels[step].querySelector<HTMLElement>('input, select, textarea, button')?.focus({ preventScroll: true });
@@ -1130,7 +1169,15 @@ const pix = Boolean(site.pix.key);
         go(2);
         return;
       }
-      track('send_order', { value: total(), items: count() });
+      if (excedentes().length) {
+        e.preventDefault();
+        conferirEstoque();
+        return;
+      }
+      track('send_order', { value: total(), items: count(), codigo });
+      void enviarPedido(codigo).then(() => {
+        if (getItems().length === 0) close();
+      });
     });
 
     const open = () => {

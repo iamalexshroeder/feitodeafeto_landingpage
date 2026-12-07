@@ -63,7 +63,7 @@ Estrutura:
 - `src/styles/global.css` — tokens do Figma (cores, tints, estilos de texto fluidos, `container-page`) e fonte Inter self-hosted.
 - `src/components/ui/Button.astro` — botão (primary/secondary/ondark); repassa atributos `data-*`.
 - `src/components/sections/MobileCta.astro` — barra fixa de compra no celular ("A partir de… · Ver modelos").
-- Estoque: `src/data/estoque.ts` (velas de 100g e 40g por aroma; 0 = esgotada). Mostra quantas restam e a sacola (`cart.ts`, `canAdd`/`left`) não passa disso, somando avulsas e kits. A dona manda os números e é só trocar e publicar.
+- Estoque e pedidos: **banco D1 `feitodeafeto-loja`** (tabelas em `migrations/`) + Worker `worker/index.ts` só em `/api/*` (o resto continua estático). A página pede `/api/estoque` ao abrir; quando a cliente toca em "Enviar pelo WhatsApp", a sacola reserva as velas (`/api/pedido`, baixa tudo ou nada) e o pedido ganha um nº. A dona usa `/painel` (senha = secret `PAINEL_SENHA` no Cloudflare; local em `.dev.vars`) para ajustar o estoque e marcar pago/entregue/cancelado (cancelar devolve as velas). `src/data/estoque.ts` é só o número do build/fallback. Velas de 100g, 40g e floral; kits somam nas velas do tamanho. Teste local da API: `npm run build` + `npx wrangler dev` (o `npm run dev` não tem API e usa os números do build).
 - Pix: `site.pix` (chave, nome, cidade) + `src/scripts/pix.ts` geram o QR code e o "copia e cola" no último passo da sacola (`CartDrawer.astro`), com o valor das velas; frete a combinar. Chave vazia esconde o bloco.
 - Métrica: `Base.astro` dispara `whatsapp_click` no `dataLayer` (e no Plausible, se houver) a cada clique em link do WhatsApp. Sem script de terceiro no código.
 - `README.md` — setup, scripts, estrutura e deploy (Cloudflare).

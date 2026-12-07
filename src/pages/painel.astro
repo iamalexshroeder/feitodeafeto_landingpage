@@ -1,0 +1,360 @@
+---
+// Painel da loja (só para a dona): estoque de cada vela e pedidos enviados pela sacola.
+// Fala com o Worker em /api/painel (worker/index.ts) usando a senha PAINEL_SENHA, guardada neste aparelho.
+// Fora do Google (noindex) e do sitemap.
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  title="Painel da loja: estoque e pedidos | Feito de Afeto"
+  description="Área da dona da Feito de Afeto para acompanhar o estoque de cada vela e os pedidos enviados pela sacola do site, com reserva e devolução automáticas."
+  noindex
+>
+  <div class="container-page flex max-w-[720px] flex-col gap-10 py-12 lg:py-16">
+    <header class="flex flex-wrap items-end justify-between gap-4">
+      <div class="flex flex-col gap-2">
+        <a href="/" class="self-start"><img src="/brand/logo.svg" alt="Feito de Afeto — voltar ao site" width="60" height="48" class="h-12 w-auto" /></a>
+        <h1 class="text-h2 text-bordo">Painel da loja</h1>
+      </div>
+      <button type="button" class="painel__btn painel__btn--ghost" data-sair hidden>Sair</button>
+    </header>
+
+    <form class="painel__card flex flex-col gap-4" data-login>
+      <label class="painel__field">
+        <span>Senha do painel</span>
+        <input type="password" name="senha" autocomplete="current-password" required minlength="12" />
+      </label>
+      <button type="submit" class="painel__btn">Entrar</button>
+      <p class="text-small text-muted" aria-live="polite" data-login-msg></p>
+    </form>
+
+    <div class="flex flex-col gap-10" data-conteudo hidden>
+      <section aria-labelledby="estoque-titulo" class="flex flex-col gap-4">
+        <div class="flex flex-col gap-1">
+          <h2 id="estoque-titulo" class="text-h3 text-ink">Estoque</h2>
+          <p class="text-small text-muted">
+            Baixa sozinho quando uma cliente envia o pedido pela sacola. Cancelar um pedido devolve as velas. Ajuste
+            aqui quando vender por fora ou produzir mais: salva na hora.
+          </p>
+        </div>
+        <div class="flex flex-col gap-4" data-estoque></div>
+      </section>
+
+      <section aria-labelledby="pedidos-titulo" class="flex flex-col gap-4">
+        <div class="flex items-end justify-between gap-4">
+          <h2 id="pedidos-titulo" class="text-h3 text-ink">Pedidos</h2>
+          <button type="button" class="painel__btn painel__btn--ghost" data-recarregar>Atualizar</button>
+        </div>
+        <ul class="flex flex-col gap-4" data-pedidos></ul>
+      </section>
+    </div>
+    <p class="text-small font-semibold text-bordo" role="status" aria-live="polite" data-status></p>
+  </div>
+</Base>
+
+<style>
+  :global(.painel__card) {
+    padding: 24px;
+    border-radius: 24px;
+    background: var(--color-white);
+    box-shadow: inset 0 0 0 1px var(--color-line);
+  }
+  .painel__field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: var(--text-small);
+    font-weight: 600;
+  }
+  .painel__field input {
+    min-height: 48px;
+    border-radius: 16px;
+    background: var(--color-white);
+    box-shadow: inset 0 0 0 1px var(--color-line);
+    padding: 12px 16px;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--color-ink);
+  }
+  :global(.painel__btn) {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    padding: 0 24px;
+    background: var(--color-bordo);
+    color: var(--color-white);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  :global(.painel__btn:hover) {
+    background: var(--color-bordo-dark);
+  }
+  :global(.painel__btn--ghost) {
+    background: var(--color-white);
+    color: var(--color-bordo);
+    box-shadow: inset 0 0 0 1.5px var(--color-line);
+  }
+  :global(.painel__btn--ghost:hover) {
+    background: var(--color-rosa-soft);
+  }
+  :global(.painel__btn:disabled) {
+    opacity: 0.5;
+    cursor: wait;
+  }
+  :global(.painel__linha) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 0;
+    border-top: 1px solid var(--color-line);
+  }
+  :global(.painel__qtd) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  :global(.painel__qtd button) {
+    display: grid;
+    width: 48px;
+    height: 48px;
+    place-items: center;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1.5px var(--color-line);
+    color: var(--color-bordo);
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+  :global(.painel__qtd input) {
+    width: 64px;
+    min-height: 48px;
+    border-radius: 12px;
+    box-shadow: inset 0 0 0 1px var(--color-line);
+    text-align: center;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  :global(.painel__chip) {
+    border-radius: 999px;
+    padding: 4px 12px;
+    background: var(--color-rosa-soft);
+    color: var(--color-bordo);
+    font-size: var(--text-label);
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  :global(.painel__chip--sem_estoque),
+  :global(.painel__chip--reservado) {
+    background: var(--color-bordo);
+    color: var(--color-white);
+  }
+  :global(.painel__chip--cancelado) {
+    background: var(--color-line);
+    color: var(--color-ink);
+  }
+  @media (width < 480px) {
+    :global(.painel__card) {
+      padding: 16px;
+    }
+  }
+</style>
+
+<script>
+  import { brl } from '../scripts/cart';
+
+  type Linha = { chave: string; qtd: number; atualizado: string };
+  type Pedido = {
+    codigo: string;
+    criado: string;
+    status: string;
+    itens: { title: string; detail: string; qty: number; unit: number }[];
+    total: number;
+    cliente: string;
+  };
+
+  const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const login = $<HTMLFormElement>('[data-login]');
+  const loginMsg = $('[data-login-msg]');
+  const conteudo = $('[data-conteudo]');
+  const sair = $<HTMLButtonElement>('[data-sair]');
+  const status = $('[data-status]');
+  const estoqueEl = $('[data-estoque]');
+  const pedidosEl = $('[data-pedidos]');
+  const KEY = 'fda-painel';
+  let senha = localStorage.getItem(KEY) ?? '';
+
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const api = async (path: string, init: RequestInit = {}) => {
+    const r = await fetch(path, {
+      ...init,
+      cache: 'no-store',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${senha}` },
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error(data.erro ?? 'Não deu certo. Tente de novo.'), { status: r.status });
+    return data;
+  };
+  const aviso = (t: string) => {
+    status.textContent = t;
+    window.setTimeout(() => status.textContent === t && (status.textContent = ''), 4000);
+  };
+
+  const nomes: Record<string, string> = { '100g': 'Vela de 100g', '40g': 'Vela de 40g', floral: 'Vela floral de 100g' };
+  const rotulos: Record<string, string> = {
+    reservado: 'Reservado · falta pagar',
+    pago: 'Pago',
+    entregue: 'Entregue',
+    cancelado: 'Cancelado',
+    sem_estoque: 'Sem estoque · combinar',
+  };
+
+  function renderEstoque(linhas: Linha[]) {
+    const grupos = new Map<string, Linha[]>();
+    for (const l of linhas) {
+      const t = l.chave.split('|')[0];
+      grupos.set(t, [...(grupos.get(t) ?? []), l]);
+    }
+    estoqueEl.replaceChildren(
+      ...['100g', '40g', 'floral']
+        .filter((t) => grupos.has(t))
+        .map((t) => {
+          const card = document.createElement('div');
+          card.className = 'painel__card flex flex-col';
+          card.innerHTML = `<h3 class="pb-2 font-semibold text-ink">${nomes[t]}</h3>`;
+          for (const l of grupos.get(t)!) {
+            const aroma = l.chave.split('|')[1];
+            const row = document.createElement('div');
+            row.className = 'painel__linha';
+            row.innerHTML = `<span class="min-w-0">${esc(aroma)}</span>
+              <span class="painel__qtd">
+                <button type="button" data-menos aria-label="Tirar uma de ${esc(aroma)}">−</button>
+                <input type="number" inputmode="numeric" min="0" max="999" value="${l.qtd}" aria-label="Quantidade de ${esc(aroma)} (${nomes[t]})" />
+                <button type="button" data-mais aria-label="Pôr mais uma de ${esc(aroma)}">+</button>
+              </span>`;
+            const input = row.querySelector('input')!;
+            let timer = 0;
+            const salvar = () => {
+              window.clearTimeout(timer);
+              timer = window.setTimeout(async () => {
+                const qtd = Math.max(0, Math.min(999, Math.floor(Number(input.value) || 0)));
+                input.value = String(qtd);
+                try {
+                  await api('/api/painel/estoque', { method: 'PUT', body: JSON.stringify({ chave: l.chave, qtd }) });
+                  aviso(`Salvo: ${aroma} (${nomes[t]}) = ${qtd}.`);
+                } catch (e) {
+                  aviso((e as Error).message);
+                }
+              }, 500);
+            };
+            row.querySelector('[data-menos]')!.addEventListener('click', () => {
+              input.value = String(Math.max(0, Number(input.value) - 1));
+              salvar();
+            });
+            row.querySelector('[data-mais]')!.addEventListener('click', () => {
+              input.value = String(Number(input.value) + 1);
+              salvar();
+            });
+            input.addEventListener('change', salvar);
+            card.append(row);
+          }
+          return card;
+        }),
+    );
+  }
+
+  function renderPedidos(pedidos: Pedido[]) {
+    if (!pedidos.length) {
+      pedidosEl.innerHTML = '<li class="text-muted">Nenhum pedido ainda.</li>';
+      return;
+    }
+    pedidosEl.replaceChildren(
+      ...pedidos.map((p) => {
+        const li = document.createElement('li');
+        li.className = 'painel__card flex flex-col gap-3';
+        const quando = new Date(p.criado.replace(' ', 'T') + 'Z').toLocaleString('pt-BR', {
+          day: '2-digit',
+          month: 'short',
+          hour: '2-digit',
+          minute: '2-digit',
+        });
+        const aberto = p.status === 'reservado' || p.status === 'pago' || p.status === 'sem_estoque';
+        li.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="font-semibold text-ink">Pedido nº ${esc(p.codigo)} <span class="text-small font-normal text-muted">· ${quando}</span></p>
+            <span class="painel__chip painel__chip--${esc(p.status)}">${rotulos[p.status] ?? esc(p.status)}</span>
+          </div>
+          ${p.cliente ? `<p class="text-small text-muted">${esc(p.cliente)}</p>` : ''}
+          <ul class="flex flex-col gap-1 text-small text-ink">${p.itens
+            .map((i) => `<li>${i.qty}× ${esc(i.title)}${i.detail ? ` — ${esc(i.detail)}` : ''}</li>`)
+            .join('')}</ul>
+          <p class="font-semibold text-ink">Total ${brl(p.total)} <span class="text-small font-normal text-muted">(frete a combinar)</span></p>
+          ${
+            aberto
+              ? `<div class="flex flex-wrap gap-2">
+              ${p.status === 'reservado' ? '<button type="button" class="painel__btn" data-acao="pago">Marcar como pago</button>' : ''}
+              ${p.status === 'pago' ? '<button type="button" class="painel__btn" data-acao="entregue">Marcar como entregue</button>' : ''}
+              <button type="button" class="painel__btn painel__btn--ghost" data-acao="cancelado">${
+                p.status === 'sem_estoque' ? 'Arquivar' : 'Cancelar e devolver ao estoque'
+              }</button>
+            </div>`
+              : ''
+          }`;
+        li.querySelectorAll<HTMLButtonElement>('[data-acao]').forEach((b) =>
+          b.addEventListener('click', async () => {
+            const acao = b.dataset.acao!;
+            if (acao === 'cancelado' && p.status !== 'sem_estoque' && !confirm(`Cancelar o pedido nº ${p.codigo}? As velas voltam para o estoque.`))
+              return;
+            b.disabled = true;
+            try {
+              await api('/api/painel/pedido', { method: 'POST', body: JSON.stringify({ codigo: p.codigo, status: acao }) });
+              aviso(`Pedido nº ${p.codigo}: ${rotulos[acao]}.`);
+              await carregar();
+            } catch (e) {
+              aviso((e as Error).message);
+              b.disabled = false;
+            }
+          }),
+        );
+        return li;
+      }),
+    );
+  }
+
+  async function carregar() {
+    const data = (await api('/api/painel')) as { estoque: Linha[]; pedidos: Pedido[] };
+    renderEstoque(data.estoque);
+    renderPedidos(data.pedidos);
+  }
+
+  async function entrar() {
+    try {
+      await carregar();
+      localStorage.setItem(KEY, senha);
+      login.hidden = true;
+      conteudo.hidden = false;
+      sair.hidden = false;
+      loginMsg.textContent = '';
+    } catch (e) {
+      const err = e as Error & { status?: number };
+      if (err.status === 401) localStorage.removeItem(KEY);
+      loginMsg.textContent = err.status === 404 || !err.status ? 'O painel só funciona no site publicado.' : err.message;
+      login.hidden = false;
+      conteudo.hidden = true;
+    }
+  }
+
+  login.addEventListener('submit', (e) => {
+    e.preventDefault();
+    senha = String(new FormData(login).get('senha') ?? '');
+    void entrar();
+  });
+  sair.addEventListener('click', () => {
+    localStorage.removeItem(KEY);
+    location.reload();
+  });
+  $('[data-recarregar]').addEventListener('click', () => void carregar().catch((e) => aviso((e as Error).message)));
+  if (senha) void entrar();
+</script>

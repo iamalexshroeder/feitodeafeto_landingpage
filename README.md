@@ -45,7 +45,7 @@ scripts/                otimização de imagens e validações
 assets/                 imagens-fonte (o site usa as versões de public/)
 ```
 
-Estoque (quantas velas de 100g e 40g há de cada aroma) muda em `src/data/estoque.ts`. Conteúdo e preços mudam em `src/data/content.ts`; contatos em `src/config/site.ts`. Design: `DESIGN.md`. Requisitos técnicos: `docs/requisitos-tecnicos.md`.
+Estoque e pedidos ficam no banco da loja (Cloudflare D1) e são mexidos pelo **painel** em `/painel` (senha); veja "Estoque, pedidos e painel" abaixo. Conteúdo e preços mudam em `src/data/content.ts`; contatos em `src/config/site.ts`. Design: `DESIGN.md`. Requisitos técnicos: `docs/requisitos-tecnicos.md`.
 
 ## Conversão e métrica
 
@@ -56,6 +56,15 @@ Estoque (quantas velas de 100g e 40g há de cada aroma) muda em `src/data/estoqu
 - No celular, uma barra fixa "A partir de R$ 20,00 · Ver modelos" aparece depois do hero e some perto dos pedidos, do CTA final e do rodapé.
 - Cada clique em link do WhatsApp dispara `whatsapp_click` no `window.dataLayer` (`location`, `item`, `label`) e no Plausible, se instalado. Para medir: instalar o GTM/GA4 ou o Plausible e usar esse evento como conversão.
 
+## Estoque, pedidos e painel
+
+- **Banco:** D1 `feitodeafeto-loja` (estoque por vela e pedidos), tabelas em `migrations/`.
+- **API:** `worker/index.ts`, só em `/api/*`: `GET /api/estoque` (público), `POST /api/pedido` (a sacola reserva as velas ao enviar pelo WhatsApp; tudo ou nada, e reenviar o mesmo nº não baixa de novo) e `/api/painel/*` (com senha).
+- **Painel:** `/painel` (noindex, fora do sitemap). Ajusta o estoque (salva na hora) e lista os pedidos: marcar pago → entregue, ou cancelar (devolve as velas). Pedido que chegou sem estoque aparece como "Sem estoque · combinar".
+- **Senha:** secret `PAINEL_SENHA` (12+ caracteres) em Workers & Pages › `feitodeafeto-landingpage` › Settings › Variables and Secrets. Local: `.dev.vars` (fora do git).
+- **Teste local da API:** `npm run build`, `npx wrangler d1 migrations apply feitodeafeto-loja --local` e `npx wrangler dev`. O `npm run dev` não tem API: usa os números de `src/data/estoque.ts`.
+- O estoque não baixa em pedido feito direto pelo WhatsApp (sem a sacola): ajustar no painel.
+
 ## Publicar (Cloudflare Workers)
 
 O site é estático (`dist/`) e sai do GitHub: cada push na `main` publica a produção; outras branches viram prévias com `noindex`.
@@ -63,7 +72,7 @@ O site é estático (`dist/`) e sai do GitHub: cada push na `main` publica a pro
 - **Build:** `npm run build`, pasta `dist`, Node 22 (`.node-version`).
 - **Headers** (segurança, CSP com hash dos scripts e cache): gerados no build em `dist/_headers` por `scripts/build-csp.mjs`.
 - **Redirects** (`/loja` → `/`, `/loja/*` → `/produtos/*`): `public/_redirects`.
-- **Projeto:** `feitodeafeto-landingpage` (Workers & Pages, só arquivos estáticos). `wrangler.jsonc` aponta a pasta `dist` para o `npx wrangler deploy` do Cloudflare.
+- **Projeto:** `feitodeafeto-landingpage` (Workers & Pages): arquivos estáticos + o Worker da API (`worker/index.ts`) e o banco D1. `wrangler.jsonc` liga tudo para o `npx wrangler deploy` do Cloudflare.
 - **Indexação:** no Cloudflare, o build da `main` liga `PUBLIC_INDEXABLE=true` sozinho (`astro.config.mjs`, via `WORKERS_CI_BRANCH`). Não precisa de variável no painel. `SITE_URL` já cai em `https://feitodeafeto.com.br`.
 
 Configurar pela primeira vez (painel do Cloudflare):

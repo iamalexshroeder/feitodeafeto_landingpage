@@ -86,6 +86,8 @@ export const models: Model[] = [
     price: 'R$ 55,00',
     priceValue: 55,
     order: { type: 'single' },
+    esgotados: esgotadosEm('floral'),
+    estoque: 'floral',
     media: {
       kind: 'photo',
       src: '/img/floral/pimenta-rosa.webp',

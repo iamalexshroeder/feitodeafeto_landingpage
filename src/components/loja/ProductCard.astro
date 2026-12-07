@@ -52,7 +52,7 @@ const nInicial = aromas.find((a) => a.id === inicial)?.n;
     <span class="absolute top-3 left-3 rounded-full bg-creme px-3 py-1.5 text-label text-bordo-dark uppercase">
       {p.etiqueta}
     </span>
-    {esgotados.length > 0 && (
+    {(esgotados.length > 0 || model.estoque) && (
       <span class="absolute top-3 right-3 rounded-full bg-ink px-3 py-1.5 text-label text-white uppercase" data-esgotada-badge hidden>
         Esgotada
       </span>
@@ -151,6 +151,10 @@ const nInicial = aromas.find((a) => a.id === inicial)?.n;
 
 <script>
   import { add, left } from '../../scripts/cart';
+  import { emEstoque } from '../../data/estoque';
+  // Esgotada: pelo estoque ao vivo quando o aroma tem chave de estoque; senão, pelo que veio do build.
+  const estaEsgotado = (r: HTMLInputElement) =>
+    r.dataset.stock ? (emEstoque(r.dataset.stock) ?? 1) <= 0 : r.hasAttribute('data-esgotado');
   const textoEstoque = (n: number) => (n <= 0 ? 'Esgotada' : n === 1 ? 'Última unidade' : `${n} em estoque`);
   for (const card of document.querySelectorAll<HTMLElement>('[data-product]')) {
     const photo = card.querySelector<HTMLImageElement>('[data-product-photo]');
@@ -164,19 +168,22 @@ const nInicial = aromas.find((a) => a.id === inicial)?.n;
     // Aroma esgotado: badge na foto e botão travado com "Esgotada". Estoque: quantas ainda cabem na sacola.
     const sync = () => {
       const r = escolhido();
-      const esgotado = r?.hasAttribute('data-esgotado') ?? false;
+      for (const i of card.querySelectorAll<HTMLInputElement>('input[data-aroma-id]'))
+        i.closest('label')?.classList.toggle('is-esgotado', estaEsgotado(i));
+      const esgotado = r ? estaEsgotado(r) : false;
       const resta = r?.dataset.stock ? left(r.dataset.stock) : undefined;
       const naSacola = !esgotado && resta === 0;
-      if (stockText) stockText.textContent = resta === undefined ? '' : naSacola ? '· todas na sacola' : `· ${textoEstoque(resta)}`;
+      if (stockText) stockText.textContent = resta === undefined || esgotado ? '' : naSacola ? '· todas na sacola' : `· ${textoEstoque(resta)}`;
       if (badge) badge.hidden = !esgotado;
       if (!btn) return;
       btn.toggleAttribute('data-esgotada', esgotado || naSacola);
       btn.disabled = esgotado || naSacola;
       btn.textContent = esgotado ? 'Esgotada' : naSacola ? 'Todas já na sacola' : rotulo;
     };
-    window.addEventListener('cart:change', () => {
-      if (btn?.textContent !== 'Adicionado à sacola') sync();
-    });
+    for (const ev of ['cart:change', 'estoque:change'])
+      window.addEventListener(ev, () => {
+        if (btn?.textContent !== 'Adicionado à sacola') sync();
+      });
     card.addEventListener('change', () => {
       const r = escolhido();
       if (!r || !pasta) return;
@@ -187,7 +194,7 @@ const nInicial = aromas.find((a) => a.id === inicial)?.n;
     sync();
     btn?.addEventListener('click', () => {
       const r = escolhido();
-      if (!r || !pasta || r.hasAttribute('data-esgotado')) return;
+      if (!r || !pasta || estaEsgotado(r)) return;
       const ok = add({
         key: `${card.dataset.model}|${r.value}`,
         title: card.dataset.title ?? '',

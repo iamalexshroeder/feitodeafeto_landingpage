@@ -1,10 +1,11 @@
-// Estoque de velas prontas, por tamanho e aroma (informado pela dona em 07/12/2026).
-// Para atualizar: troque os números e publique. 0 = esgotada (badge "Esgotada" e fora da sacola).
-// O site mostra quantas restam e a sacola não deixa passar disso (avulsas e kits somados).
-// A vela floral não entra aqui: segue sob encomenda, sem limite.
-// Arquivo separado de content.ts porque também vai para o navegador (sacola).
+// Estoque de velas prontas, por tamanho e aroma. Chave "<tamanho>|<aroma>", ex.: "40g|Baunilha".
+// A fonte da verdade é o banco da loja (Cloudflare D1, editado pelo painel em /painel): a página pede
+// /api/estoque ao abrir e troca estes números pelos de agora. Os números abaixo valem só no build (texto
+// inicial da página) e quando a API não responde (ex.: npm run dev). Ao mudar o estoque pelo painel, não
+// precisa mexer aqui; dá para atualizar de vez em quando para o HTML sair mais perto do real.
+// 0 = esgotada (badge "Esgotada" e fora da sacola).
 
-export type Tamanho = '100g' | '40g';
+export type Tamanho = '100g' | '40g' | 'floral';
 
 export const estoque: Record<Tamanho, Record<string, number>> = {
   '100g': {
@@ -21,15 +22,30 @@ export const estoque: Record<Tamanho, Record<string, number>> = {
     'Perfume das Fadas': 1,
     'Cereja com Avelã': 1,
   },
+  floral: {
+    'Pimenta Rosa': 0,
+    Baunilha: 0,
+    'Morango com Champanhe': 0,
+    'Perfume das Fadas': 0,
+    'Cereja com Avelã': 0,
+  },
 };
 
 /** Chave de estoque de uma vela: "40g|Baunilha". */
 export const chaveEstoque = (tamanho: string, aroma: string) => `${tamanho}|${aroma}`;
 
-/** Quantidade em estoque (undefined = não controlado, ex.: vela floral). */
+/** Quantidade em estoque (undefined = não controlado). */
 export function emEstoque(chave: string): number | undefined {
   const [tamanho, aroma] = chave.split('|');
   return estoque[tamanho as Tamanho]?.[aroma];
+}
+
+/** Troca os números pelos do banco (resposta de /api/estoque). */
+export function aplicarEstoque(mapa: Record<string, number>) {
+  for (const [chave, qtd] of Object.entries(mapa)) {
+    const [tamanho, aroma] = chave.split('|');
+    if (estoque[tamanho as Tamanho] && aroma) estoque[tamanho as Tamanho][aroma] = qtd;
+  }
 }
 
 /** Aromas com estoque zerado no tamanho. */

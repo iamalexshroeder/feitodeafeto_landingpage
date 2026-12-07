@@ -2,7 +2,7 @@
 // (localStorage) e monta a mensagem do pedido para o WhatsApp. Sem servidor: o Pix (QR code com o valor
 // das velas, ver pix.ts) é conferido pela loja no app do banco, e o frete é combinado na conversa.
 
-import { emEstoque } from '../data/estoque';
+import { aplicarEstoque, emEstoque } from '../data/estoque';
 
 export interface CartItem {
   /** Chave única da combinação (modelo + tamanho + aromas) — itens iguais somam quantidade. */
@@ -130,14 +130,68 @@ export function setCustomer(data: Partial<Customer>) {
   write(CUSTOMER_KEY, customer);
 }
 
+/** Velas da sacola que passam do estoque de agora (ex.: outra cliente levou a última). */
+export function excedentes(): { chave: string; resta: number }[] {
+  const chaves = new Set(items.flatMap((i) => i.stock ?? []));
+  return [...chaves]
+    .map((chave) => ({ chave, resta: emEstoque(chave) ?? Infinity, usa: used(chave) }))
+    .filter((c) => c.usa > c.resta)
+    .map(({ chave, resta }) => ({ chave, resta }));
+}
+
+// Estoque ao vivo: a página pede o estoque do banco ao abrir (e antes de revisar o pedido) e avisa os
+// componentes com "estoque:change". Sem resposta (ex.: npm run dev), valem os números do build.
+let pedindo: Promise<void> | null = null;
+export function atualizarEstoque(): Promise<void> {
+  pedindo ??= fetch('/api/estoque', { cache: 'no-store' })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((data: { estoque?: Record<string, number> } | null) => {
+      if (!data?.estoque) return;
+      aplicarEstoque(data.estoque);
+      window.dispatchEvent(new CustomEvent('estoque:change'));
+    })
+    .catch(() => undefined)
+    .finally(() => (pedindo = null));
+  return pedindo;
+}
+if (typeof window !== 'undefined') void atualizarEstoque();
+
+/** Código curto do pedido (vai na mensagem e no painel): 8 letras/números sem os que confundem. */
+export function novoCodigo(): string {
+  const letras = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const bytes = crypto.getRandomValues(new Uint8Array(8));
+  return [...bytes].map((b) => letras[b % letras.length]).join('');
+}
+
+/** Reserva as velas no estoque (o banco baixa) quando a cliente envia o pedido; depois esvazia a sacola. */
+export function enviarPedido(codigo: string) {
+  const c = customer;
+  const cliente = [c.name, c.district, c.city].map((v) => v.trim()).filter(Boolean).join(' · ');
+  return fetch('/api/pedido', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ codigo, itens: items, total: total(), cliente }),
+    keepalive: true,
+  })
+    .then(async (r) => {
+      const data = (await r.json().catch(() => null)) as { estoque?: Record<string, number> } | null;
+      if (data?.estoque) {
+        aplicarEstoque(data.estoque);
+        window.dispatchEvent(new CustomEvent('estoque:change'));
+      }
+      if (r.ok || r.status === 409) clear();
+    })
+    .catch(() => undefined);
+}
+
 /** Mensagem do pedido para o WhatsApp. `pix`: a sacola mostrou o QR code do Pix com o valor das velas. */
-export function orderMessage(pix = false): string {
+export function orderMessage(pix = false, codigo = ''): string {
   const lines = items.map((i) => `• ${i.qty}× ${i.title}${i.detail ? ` — ${i.detail}` : ''} (${brl(i.unit * i.qty)})`);
   const c = customer;
   const street = [c.address.trim(), c.number.trim()].filter(Boolean).join(', ');
   const where = [street, c.complement.trim(), c.district.trim(), c.city.trim()].filter(Boolean).join(', ');
   return [
-    'Olá! Quero fazer este pedido:',
+    codigo ? `Olá! Quero fazer este pedido (nº ${codigo}):` : 'Olá! Quero fazer este pedido:',
     ...lines,
     `Total: ${brl(total())} (frete a combinar)`,
     c.name.trim() && `Nome: ${c.name.trim()}`,
