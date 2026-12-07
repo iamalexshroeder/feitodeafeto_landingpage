@@ -9,6 +9,7 @@ import Button from '../ui/Button.astro';
 import AromaSelect from '../ui/AromaSelect.astro';
 import { site, whatsappLink } from '../../config/site';
 import { candles, type Model } from '../../data/content';
+import { chaveEstoque, emEstoque, textoEstoque } from '../../data/estoque';
 
 interface Props {
   model: Model;
@@ -43,6 +44,7 @@ const gallery =
         .map((c) => ({
           name: c.name,
           esgotado: (model.esgotados ?? []).includes(c.name),
+          chave: model.estoque ? chaveEstoque(model.estoque, c.name) : undefined,
           thumb: byAroma[c.name].thumb ?? byAroma[c.name].src.replace('.webp', '-thumb.webp'),
         }))
     : [];
@@ -184,6 +186,7 @@ const slots = order?.type === 'kit' ? [1, 2, 3] : [1];
                     data-price-value={s.priceValue}
                     data-thumb={`/img/kit/kit-${s.id}-thumb.webp`}
                     data-esgotados={s.esgotados?.join('|')}
+                    data-estoque={s.estoque}
                     class="peer sr-only"
                   />
                   {/* */}
@@ -209,6 +212,14 @@ const slots = order?.type === 'kit' ? [1, 2, 3] : [1];
               <span class="font-semibold text-ink" data-aroma-name aria-live="polite">
                 {defaultAroma}
               </span>
+              {model.estoque && (
+                <span data-stock-text>
+                  {(() => {
+                    const n = emEstoque(chaveEstoque(model.estoque!, defaultAroma));
+                    return n === undefined ? '' : `· ${textoEstoque(n)}`;
+                  })()}
+                </span>
+              )}
             </legend>
             <div class="grid w-full grid-cols-5 gap-2 sm:flex sm:w-auto">
               {gallery.map((g) => (
@@ -224,6 +235,7 @@ const slots = order?.type === 'kit' ? [1, 2, 3] : [1];
                     class="peer sr-only"
                     data-aroma-radio
                     data-esgotado={g.esgotado ? '' : undefined}
+                    data-stock={g.chave}
                   />
                   <img
                     src={g.thumb}
@@ -331,7 +343,8 @@ const slots = order?.type === 'kit' ? [1, 2, 3] : [1];
 </style>
 
 <script>
-  import { add } from '../../scripts/cart';
+  import { add, left } from '../../scripts/cart';
+  const textoEstoque = (n: number) => (n <= 0 ? 'Esgotada' : n === 1 ? 'Última unidade' : `${n} em estoque`);
 
   // Monta a mensagem do WhatsApp com o modelo, o tamanho (kit) e os aromas escolhidos.
   const list = (items: string[]) =>
@@ -349,6 +362,7 @@ const slots = order?.type === 'kit' ? [1, 2, 3] : [1];
     const ctaPadrao = ctaText?.textContent ?? '';
     const addBtn = box.querySelector<HTMLButtonElement>('[data-add-to-cart]');
     const rotulo = addBtn?.textContent?.trim() ?? 'Adicionar à sacola';
+    const stockText = box.querySelector<HTMLElement>('[data-stock-text]');
     if (!cta) return;
 
     const update = () => {
@@ -370,12 +384,17 @@ const slots = order?.type === 'kit' ? [1, 2, 3] : [1];
           : `Olá! Quero encomendar a ${box.dataset.name}. Quais aromas estão disponíveis?`;
       }
       // Aroma esgotado: badge na foto, botão travado e o WhatsApp vira pedido de aviso.
+      // Estoque: quantas ainda cabem na sacola; com todas já na sacola, o botão trava.
       const esgotado = radio?.hasAttribute('data-esgotado') ?? false;
+      const resta = radio?.dataset.stock ? left(radio.dataset.stock) : undefined;
+      const naSacola = !esgotado && resta === 0;
+      if (stockText)
+        stockText.textContent = resta === undefined ? '' : naSacola ? '· todas na sacola' : `· ${textoEstoque(resta)}`;
       if (badge) badge.hidden = !esgotado;
       if (addBtn) {
-        addBtn.toggleAttribute('data-esgotada', esgotado);
-        addBtn.disabled = esgotado;
-        addBtn.textContent = esgotado ? 'Esgotada' : rotulo;
+        addBtn.toggleAttribute('data-esgotada', esgotado || naSacola);
+        addBtn.disabled = esgotado || naSacola;
+        addBtn.textContent = esgotado ? 'Esgotada' : naSacola ? 'Todas já na sacola' : rotulo;
       }
       if (esgotado) text = `Olá! Vi que a ${box.dataset.name} no aroma ${chosen[0]} está esgotada. Pode me avisar quando voltar?`;
       if (ctaText) ctaText.textContent = esgotado ? 'Avisar quando voltar, pelo WhatsApp' : ctaPadrao;
@@ -383,6 +402,9 @@ const slots = order?.type === 'kit' ? [1, 2, 3] : [1];
     };
 
     scope.addEventListener('change', update);
+    window.addEventListener('cart:change', () => {
+      if (addBtn?.textContent !== 'Adicionado à sacola') update();
+    });
 
     // Kit: aromas esgotados no tamanho escolhido ficam travados nos campos (e saem da escolha, se estavam).
     const avisoKit = box.querySelector<HTMLElement>('[data-kit-esgotados]');
@@ -398,16 +420,20 @@ const slots = order?.type === 'kit' ? [1, 2, 3] : [1];
         }
         s.dispatchEvent(new Event('change', { bubbles: true }));
       }
-      if (avisoKit) {
-        avisoKit.hidden = esgotados.length === 0;
-        avisoKit.textContent = esgotados.length
-          ? `Esgotados no tamanho ${size?.dataset.size}: ${list(esgotados)}.`
-          : '';
-      }
+      avisoPadrao();
+    };
+    // Aviso do kit: os esgotados do tamanho (o aviso de estoque, depois de "Adicionar", some ao trocar a escolha).
+    const avisoPadrao = () => {
+      if (!avisoKit) return;
+      const size = box.querySelector<HTMLInputElement>('input[data-size]:checked');
+      const esgotados = (size?.dataset.esgotados ?? '').split('|').filter(Boolean);
+      avisoKit.hidden = esgotados.length === 0;
+      avisoKit.textContent = esgotados.length ? `Esgotados no tamanho ${size?.dataset.size}: ${list(esgotados)}.` : '';
     };
     if (box.dataset.order === 'kit') {
       box.addEventListener('change', (e) => {
         if ((e.target as HTMLElement).matches('input[data-size]')) syncKit();
+        else if ((e.target as HTMLElement).matches('select')) avisoPadrao();
       });
       syncKit();
     }
@@ -417,29 +443,48 @@ const slots = order?.type === 'kit' ? [1, 2, 3] : [1];
     addBtn?.addEventListener('click', () => {
       if (addBtn.hasAttribute('data-esgotada')) return;
       const chosen = selects.map((s) => s.value);
+      let ok = true;
       if (box.dataset.order === 'kit') {
         const size = box.querySelector<HTMLInputElement>('input[data-size]:checked');
         const grams = size?.dataset.size ?? '';
         const aromas = chosen.some(Boolean) ? list(chosen.map((a) => a || 'a escolher')) : 'aromas a combinar';
-        add({
+        const tamanho = size?.dataset.estoque;
+        const stock = tamanho ? chosen.filter(Boolean).map((a) => `${tamanho}|${a}`) : undefined;
+        ok = add({
           key: `kit|${grams}|${chosen.join(',')}`,
           title: `Kit com 3 velas de ${grams}`,
           detail: aromas,
           unit: Number(size?.dataset.priceValue ?? 0),
           thumb: size?.dataset.thumb ?? '',
+          stock,
         });
+        // Passou do estoque: diz qual aroma falta (contando o que já está na sacola).
+        if (!ok && avisoKit && stock) {
+          const falta = [...new Set(stock)].find((k) => stock.filter((s) => s === k).length > (left(k) ?? Infinity));
+          if (falta) {
+            const [, aroma] = falta.split('|');
+            const n = left(falta) ?? 0;
+            avisoKit.hidden = false;
+            avisoKit.textContent =
+              n === 0
+                ? `${aroma} de ${grams}: as que temos já estão na sacola. Escolha outro aroma.`
+                : `${aroma} de ${grams}: só ${n === 1 ? 'resta 1' : `restam ${n}`} (contando a sacola). Escolha outro aroma para as demais.`;
+          }
+        }
       } else {
         const radio = scope.querySelector<HTMLInputElement>('[data-aroma-radio]:checked');
         const aroma = radio?.value ?? chosen[0] ?? '';
         const thumb = box.dataset.cartThumb || (radio?.parentElement?.querySelector('img')?.getAttribute('src') ?? '');
-        add({
+        ok = add({
           key: `${box.dataset.model}|${aroma}`,
           title: box.dataset.title ?? '',
           detail: aroma,
           unit: Number(box.dataset.unit ?? 0),
           thumb,
+          stock: radio?.dataset.stock ? [radio.dataset.stock] : undefined,
         });
       }
+      if (!ok) return update();
       // retorno no próprio botão
       addBtn.textContent = 'Adicionado à sacola';
       addBtn.disabled = true;

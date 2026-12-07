@@ -2,6 +2,8 @@
 // (localStorage) e monta a mensagem do pedido para o WhatsApp. Sem servidor: o Pix (QR code com o valor
 // das velas, ver pix.ts) é conferido pela loja no app do banco, e o frete é combinado na conversa.
 
+import { emEstoque } from '../data/estoque';
+
 export interface CartItem {
   /** Chave única da combinação (modelo + tamanho + aromas) — itens iguais somam quantidade. */
   key: string;
@@ -13,6 +15,8 @@ export interface CartItem {
   unit: number;
   qty: number;
   thumb: string;
+  /** Velas do estoque que cada unidade usa (ex.: ["40g|Baunilha"]; kit: as 3). Sem isso, não há limite. */
+  stock?: string[];
 }
 
 export interface Customer {
@@ -70,7 +74,27 @@ export const getItems = () => items;
 export const count = () => items.reduce((n, i) => n + i.qty, 0);
 export const total = () => items.reduce((n, i) => n + i.unit * i.qty, 0);
 
-export function add(item: Omit<CartItem, 'qty'>, qty = 1) {
+/** Quantas velas desta chave de estoque já estão na sacola (avulsas e kits). */
+const used = (chave: string) =>
+  items.reduce((n, i) => n + i.qty * (i.stock ?? []).filter((k) => k === chave).length, 0);
+
+/** Quantas ainda cabem na sacola (undefined = sem controle de estoque). */
+export function left(chave: string): number | undefined {
+  const total = emEstoque(chave);
+  return total === undefined ? undefined : Math.max(0, total - used(chave));
+}
+
+/** Cabe mais `qty` unidades de um item que usa estas velas? */
+export function canAdd(stock: string[] = [], qty = 1): boolean {
+  return [...new Set(stock)].every((k) => {
+    const l = left(k);
+    return l === undefined || stock.filter((s) => s === k).length * qty <= l;
+  });
+}
+
+/** Põe na sacola; devolve false (e não põe) se passar do estoque. */
+export function add(item: Omit<CartItem, 'qty'>, qty = 1): boolean {
+  if (!canAdd(item.stock, qty)) return false;
   const found = items.find((i) => i.key === item.key);
   if (found) found.qty += qty;
   else items = [...items, { ...item, qty }];
@@ -81,9 +105,12 @@ export function add(item: Omit<CartItem, 'qty'>, qty = 1) {
       detail: { title: item.title, detail: item.detail, thumb: item.thumb, count: count() },
     }),
   );
+  return true;
 }
 
 export function setQty(key: string, qty: number) {
+  const item = items.find((i) => i.key === key);
+  if (item && qty > item.qty && !canAdd(item.stock, qty - item.qty)) return;
   items = qty <= 0 ? items.filter((i) => i.key !== key) : items.map((i) => (i.key === key ? { ...i, qty } : i));
   emit();
 }

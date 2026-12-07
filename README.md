@@ -45,7 +45,7 @@ scripts/                otimização de imagens e validações
 assets/                 imagens-fonte (o site usa as versões de public/)
 ```
 
-Conteúdo e preços mudam em `src/data/content.ts`; contatos em `src/config/site.ts`. Design: `DESIGN.md`. Requisitos técnicos: `docs/requisitos-tecnicos.md`.
+Estoque (quantas velas de 100g e 40g há de cada aroma) muda em `src/data/estoque.ts`. Conteúdo e preços mudam em `src/data/content.ts`; contatos em `src/config/site.ts`. Design: `DESIGN.md`. Requisitos técnicos: `docs/requisitos-tecnicos.md`.
 
 ## Conversão e métrica
 

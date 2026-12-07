@@ -2,6 +2,7 @@
 // Notas olfativas (cabeça / corpo / fundo): cartões "Pirâmide olfativa" da página Moodboard do Figma.
 // Depoimentos: de clientes reais, com nome e foto (confirmado pela dona). Não inventar depoimentos nem notas.
 import type { FaqItem } from '../components/JsonLd.astro';
+import { esgotadosEm, type Tamanho } from './estoque';
 
 export type Tint = 'pimenta-rosa' | 'baunilha' | 'morango' | 'fadas' | 'cereja';
 
@@ -26,10 +27,13 @@ export interface KitSize {
   saving: string;
   /** Aromas esgotados neste tamanho (não aparecem como opção no kit). */
   esgotados?: string[];
+  /** Tamanho no estoque (src/data/estoque.ts): a sacola limita os aromas do kit ao que há. */
+  estoque?: Tamanho;
 }
 
-/** Aromas esgotados na vela de 40g (vale para a avulsa e para o kit de 40g). Para repor, tire da lista. */
-const esgotados40g = ['Baunilha', 'Cereja com Avelã', 'Morango com Champanhe'];
+/** Aromas esgotados (estoque zerado em src/data/estoque.ts): valem para a avulsa e para o kit do tamanho. */
+const esgotados100g = esgotadosEm('100g');
+const esgotados40g = esgotadosEm('40g');
 
 /**
  * Modelos (formatos) da vela — preços do Figma (Landing › Modelos).
@@ -50,6 +54,8 @@ export interface Model {
   status?: string;
   /** Aromas esgotados neste modelo (nomes, como em candles): aparecem com a badge "Esgotada" e não vão para a sacola. */
   esgotados?: string[];
+  /** Tamanho no estoque (src/data/estoque.ts): mostra quantas restam e limita a sacola. */
+  estoque?: Tamanho;
   order?: { type: 'single' } | { type: 'kit'; sizes: KitSize[] };
   media:
     /** src = versão grande; a versão de celular é a mesma com sufixo -640 (scripts/build-images.mjs). */
@@ -123,6 +129,8 @@ export const models: Model[] = [
     price: 'R$ 45,00',
     priceValue: 45,
     order: { type: 'single' },
+    esgotados: esgotados100g,
+    estoque: '100g',
     media: {
       kind: 'photo',
       src: '/img/100g/pimenta-rosa.webp',
@@ -165,9 +173,10 @@ export const models: Model[] = [
     priceValue: 20,
     order: { type: 'single' },
     esgotados: esgotados40g,
+    estoque: '40g',
     media: {
       kind: 'photo',
-      // Começa num aroma disponível (Cereja com Avelã, Baunilha e Morango com Champanhe estão esgotados).
+      // Começa num aroma disponível (Baunilha e Morango com Champanhe estão esgotados).
       src: '/img/40g/pimenta-rosa.webp',
       alt: 'Vela de 40g Pimenta Rosa acesa, em pote de vidro, com a rolha de cortiça ao lado',
       width: 1200,
@@ -216,6 +225,8 @@ export const models: Model[] = [
           price: 'R$ 125,00',
           priceValue: 125,
           saving: 'Economize R$ 10',
+          esgotados: esgotados100g,
+          estoque: '100g',
         },
         {
           id: '40g',
@@ -225,6 +236,7 @@ export const models: Model[] = [
           priceValue: 55,
           saving: 'Economize R$ 5',
           esgotados: esgotados40g,
+          estoque: '40g',
         },
       ],
     },

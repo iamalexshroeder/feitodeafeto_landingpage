@@ -3,8 +3,10 @@
 // etiqueta creme, nome, descrição, preço + tamanho e botão. Melhoria: miniaturas dos aromas no card —
 // escolher troca a foto e "Adicionar à sacola" já leva o aroma. O kit leva à página dele (tamanho + 3 aromas).
 // Aroma esgotado (model.esgotados): miniatura apagada; escolhido, mostra a badge "Esgotada" na foto e o botão trava.
+// Estoque (model.estoque): ao lado do aroma, quantas restam; com todas já na sacola, o botão trava.
 import Button from '../ui/Button.astro';
 import { candles } from '../../data/content';
+import { chaveEstoque, emEstoque, textoEstoque } from '../../data/estoque';
 import { modeloDo, urlDo, type LojaProduto } from '../../data/loja';
 
 interface Props {
@@ -17,9 +19,15 @@ const model = modeloDo(p);
 const Heading = headingLevel === 2 ? 'h2' : 'h3';
 const url = urlDo(p);
 const esgotados = model.esgotados ?? [];
-const aromas = p.pasta ? candles.map((c) => ({ id: c.id, name: c.name, esgotado: esgotados.includes(c.name) })) : [];
+const aromas = p.pasta
+  ? candles.map((c) => {
+      const chave = model.estoque ? chaveEstoque(model.estoque, c.name) : undefined;
+      return { id: c.id, name: c.name, esgotado: esgotados.includes(c.name), chave, n: chave ? emEstoque(chave) : undefined };
+    })
+  : [];
 const inicial = aromas.find((a) => !a.esgotado)?.id ?? 'pimenta-rosa';
 const nomeInicial = candles.find((c) => c.id === inicial)?.name ?? '';
+const nInicial = aromas.find((a) => a.id === inicial)?.n;
 ---
 
 <article
@@ -72,6 +80,9 @@ const nomeInicial = candles.find((c) => c.id === inicial)?.name ?? '';
           <span class="font-semibold text-ink" data-product-aroma>
             {nomeInicial}
           </span>
+          {model.estoque && (
+            <span data-stock-text>{nInicial !== undefined ? `· ${textoEstoque(nInicial)}` : ''}</span>
+          )}
         </p>
         <div class="flex gap-2">
           {aromas.map((a) => (
@@ -84,6 +95,7 @@ const nomeInicial = candles.find((c) => c.id === inicial)?.name ?? '';
                 class="peer sr-only"
                 data-aroma-id={a.id}
                 data-esgotado={a.esgotado ? '' : undefined}
+                data-stock={a.chave}
               />
               <img
                 src={`/img/${p.pasta}/${a.id}-thumb.webp`}
@@ -94,7 +106,9 @@ const nomeInicial = candles.find((c) => c.id === inicial)?.name ?? '';
                 decoding="async"
                 class="size-8 rounded-full object-cover ring-1 ring-line transition-[box-shadow,transform] duration-200 peer-checked:ring-2 peer-checked:ring-bordo peer-checked:ring-offset-2 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-bordo hover:scale-110"
               />
-              <span class="sr-only">{a.esgotado ? `${a.name} (esgotada)` : a.name}</span>
+              <span class="sr-only">
+                {a.esgotado ? `${a.name} (esgotada)` : a.n !== undefined ? `${a.name}, ${textoEstoque(a.n).toLowerCase()}` : a.name}
+              </span>
             </label>
           ))}
         </div>
@@ -136,7 +150,8 @@ const nomeInicial = candles.find((c) => c.id === inicial)?.name ?? '';
 </style>
 
 <script>
-  import { add } from '../../scripts/cart';
+  import { add, left } from '../../scripts/cart';
+  const textoEstoque = (n: number) => (n <= 0 ? 'Esgotada' : n === 1 ? 'Última unidade' : `${n} em estoque`);
   for (const card of document.querySelectorAll<HTMLElement>('[data-product]')) {
     const photo = card.querySelector<HTMLImageElement>('[data-product-photo]');
     const nome = card.querySelector<HTMLElement>('[data-product-aroma]');
@@ -145,15 +160,23 @@ const nomeInicial = candles.find((c) => c.id === inicial)?.name ?? '';
     const badge = card.querySelector<HTMLElement>('[data-esgotada-badge]');
     const btn = card.querySelector<HTMLButtonElement>('[data-product-add]');
     const rotulo = btn?.textContent?.trim() ?? 'Adicionar à sacola';
-    // Aroma esgotado: badge na foto e botão travado com "Esgotada".
+    const stockText = card.querySelector<HTMLElement>('[data-stock-text]');
+    // Aroma esgotado: badge na foto e botão travado com "Esgotada". Estoque: quantas ainda cabem na sacola.
     const sync = () => {
-      const esgotado = escolhido()?.hasAttribute('data-esgotado') ?? false;
+      const r = escolhido();
+      const esgotado = r?.hasAttribute('data-esgotado') ?? false;
+      const resta = r?.dataset.stock ? left(r.dataset.stock) : undefined;
+      const naSacola = !esgotado && resta === 0;
+      if (stockText) stockText.textContent = resta === undefined ? '' : naSacola ? '· todas na sacola' : `· ${textoEstoque(resta)}`;
       if (badge) badge.hidden = !esgotado;
       if (!btn) return;
-      btn.toggleAttribute('data-esgotada', esgotado);
-      btn.disabled = esgotado;
-      btn.textContent = esgotado ? 'Esgotada' : rotulo;
+      btn.toggleAttribute('data-esgotada', esgotado || naSacola);
+      btn.disabled = esgotado || naSacola;
+      btn.textContent = esgotado ? 'Esgotada' : naSacola ? 'Todas já na sacola' : rotulo;
     };
+    window.addEventListener('cart:change', () => {
+      if (btn?.textContent !== 'Adicionado à sacola') sync();
+    });
     card.addEventListener('change', () => {
       const r = escolhido();
       if (!r || !pasta) return;
@@ -165,13 +188,15 @@ const nomeInicial = candles.find((c) => c.id === inicial)?.name ?? '';
     btn?.addEventListener('click', () => {
       const r = escolhido();
       if (!r || !pasta || r.hasAttribute('data-esgotado')) return;
-      add({
+      const ok = add({
         key: `${card.dataset.model}|${r.value}`,
         title: card.dataset.title ?? '',
         detail: r.value,
         unit: Number(card.dataset.unit ?? 0),
         thumb: `/img/${pasta}/${r.dataset.aromaId}-thumb.webp`,
+        stock: r.dataset.stock ? [r.dataset.stock] : undefined,
       });
+      if (!ok) return sync();
       btn.textContent = 'Adicionado à sacola';
       btn.disabled = true;
       setTimeout(sync, 1600);

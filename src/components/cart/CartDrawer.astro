@@ -807,6 +807,7 @@ const pix = Boolean(site.pix.key);
 <script>
   import {
     brl,
+    canAdd,
     clear,
     count,
     getCustomer,
@@ -869,7 +870,7 @@ const pix = Boolean(site.pix.key);
               <div class="cart__qty" role="group" aria-label="Quantidade de ${i.title}${i.detail ? `, ${i.detail}` : ''}">
                 <button type="button" data-dec aria-label="Tirar uma" ${i.qty <= 1 ? 'disabled' : ''}>${ICON_MINUS}</button>
                 <output aria-live="polite" class="${i.key === lastChanged ? 'is-pop' : ''}">${i.qty}</output>
-                <button type="button" data-inc aria-label="Adicionar mais uma">${ICON_PLUS}</button>
+                <button type="button" data-inc aria-label="${canAdd(i.stock) ? 'Adicionar mais uma' : 'Sem mais unidades em estoque'}" ${canAdd(i.stock) ? '' : 'disabled'}>${ICON_PLUS}</button>
               </div>
               <button type="button" class="cart__remove" data-remove aria-label="Remover ${i.title}${i.detail ? `, ${i.detail}` : ''}">Remover</button>
             </div>`;
