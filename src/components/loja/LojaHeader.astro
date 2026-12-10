@@ -24,7 +24,7 @@ const links = [
   </span>
 </p>
 <header class="sticky top-0 z-40 border-b border-line bg-white/90 backdrop-blur-md">
-  <nav aria-label="Principal" class="container-page flex items-center justify-between gap-6 py-2">
+  <nav aria-label="Principal" class="container-page flex items-center justify-between gap-6 py-2 lg:h-14 lg:py-0">
     <a href="/" class="shrink-0" aria-label={`${site.name} — página inicial`}>
       <img src="/brand/logo.svg" alt="" width="84" height="67" class="h-10 w-auto lg:h-12" />
     </a>
@@ -37,8 +37,13 @@ const links = [
         </li>
       ))}
     </ul>
-    <Button href={whatsappLink('Olá! Vim pelo site da Feito de Afeto.')} size="sm" class="max-lg:hidden">
-      Fale com a gente
+    <Button
+      href={whatsappLink('Olá! Vim pelo site da Feito de Afeto.')}
+      variant="secondary"
+      size="sm"
+      class="max-lg:bg-rosa max-lg:shadow-none"
+    >
+      Pedir pelo WhatsApp
     </Button>
   </nav>
 </header>

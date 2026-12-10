@@ -7,7 +7,6 @@
 import Base from '../layouts/Base.astro';
 import LojaHeader from '../components/loja/LojaHeader.astro';
 import LojaHero from '../components/loja/LojaHero.astro';
-import Avaliacoes from '../components/loja/Avaliacoes.astro';
 import Vitrine from '../components/loja/Vitrine.astro';
 import AromasLoja from '../components/loja/AromasLoja.astro';
 import AjudaEscura from '../components/loja/AjudaEscura.astro';
@@ -33,7 +32,6 @@ const products = models.flatMap((m) => {
 <Base faq={faq} products={products}>
   <LojaHeader slot="header" />
   <LojaHero />
-  <Avaliacoes />
   <TrustStrip />
   <Vitrine />
   {/* Ordem do Figma: desktop aromas → faixa de ajuda → como fazemos → quem faz → depoimentos;

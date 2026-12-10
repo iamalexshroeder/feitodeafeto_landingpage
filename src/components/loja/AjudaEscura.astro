@@ -6,20 +6,29 @@ import { whatsappLink } from '../../config/site';
 ---
 
 <aside aria-labelledby="loja-ajuda-titulo" class="bg-creme">
-  <div class="container-page py-8 lg:py-12">
+  <div class="container-page py-8 lg:py-16">
     <div
-      class="flex flex-col items-start gap-8 rounded-[var(--radius-panel)] bg-bordo-dark px-8 py-10 lg:bg-tint-cereja md:px-[72px] md:py-14 lg:flex-row lg:items-center lg:justify-between lg:gap-12"
+      class="relative isolate flex flex-col items-start gap-6 overflow-hidden rounded-[var(--radius-media)] bg-bordo-dark px-8 py-10 lg:bg-tint-cereja md:px-[72px] md:py-14 lg:flex-row lg:items-center lg:justify-between lg:gap-12"
       data-reveal
     >
+      <img
+        src="/brand/logo-rosa.svg"
+        alt=""
+        width="926"
+        height="740"
+        loading="lazy"
+        decoding="async"
+        class="pointer-events-none absolute top-[-245px] left-[319px] -z-10 w-[926px] max-w-none opacity-60 mix-blend-multiply max-lg:hidden"
+      />
       <div class="flex max-w-[606px] flex-col gap-3">
-        <h2 id="loja-ajuda-titulo" class="text-h3 text-creme lg:text-bordo-dark lg:tracking-[-3px]">
+        <h2 id="loja-ajuda-titulo" class="text-[32px] leading-8 font-semibold tracking-[-0.01em] text-creme lg:text-[28px] lg:tracking-[-1px] lg:text-bordo-dark">
           Não sabe qual escolher?
         </h2>
         <p class="max-w-[473px] text-body-l text-rosa-soft lg:text-bordo">
           Conta pra gente o ambiente e o clima que você quer. A gente indica o aroma e o modelo certos pelo WhatsApp.
         </p>
       </div>
-      {/* Celular: rosa "Me ajuda a escolher" (Figma mobile); desktop: primário pequeno "Fale com a gente". */}
+      {/* Celular: rosa "Me ajuda a escolher" (Figma mobile); desktop: primário "Fale com a gente" (40px). */}
       <Button
         href={whatsappLink('Olá! Não sei qual vela escolher, pode me ajudar?')}
         variant="soft"
@@ -29,7 +38,6 @@ import { whatsappLink } from '../../config/site';
       </Button>
       <Button
         href={whatsappLink('Olá! Não sei qual vela escolher, pode me ajudar?')}
-        size="sm"
         class="shrink-0 max-lg:hidden"
       >
         Fale com a gente
