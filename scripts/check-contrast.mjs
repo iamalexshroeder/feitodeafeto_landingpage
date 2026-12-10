@@ -15,13 +15,14 @@ const c = {
   erro: '#d50000',
   'wood-dark': '#8e6a4c',
   whatsapp: '#37ce65',
-  // Hero desktop (sem véu, como no Figma): pior ponto (5% mais escuro) da parede atrás de cada texto,
-  // medido em public/img/hero-banner.webp.
-  'hero-label': '#dbb596',
-  'hero-titulo': '#d8ab88',
-  'hero-texto': '#d6ad8f',
-  // Hero celular: ponto mais claro (foto + véu escuro) na área dos textos, medido em hero-banner-mobile.webp.
-  'hero-veu': '#371d1b',
+  // Hero (foto clara do Figma): pior ponto (5% mais escuro) da parede atrás de cada texto, medido no render
+  // sem o texto (desktop: hero-banner.webp; celular: hero-banner-mobile.webp).
+  'hero-label': '#ba9478',
+  'hero-titulo': '#e9d0c4',
+  'hero-texto': '#ebd1c5',
+  'hero-titulo-m': '#c09576',
+  'hero-texto-m': '#e7c8b7',
+  'hero-titulo-cor': '#68360c',
 };
 
 function hex(h) {
@@ -60,8 +61,8 @@ const pairs = [
   ['ink', 'white', 4.5, 'notas, FAQ, cards'],
   ['ink', 'rosa', 4.5, 'CTA final'],
   ['bordo-dark', 'hero-label', 4.5, 'label do hero (desktop)'],
-  ['bordo', 'hero-titulo', 3, 'título do hero (desktop, texto grande)'],
-  ['ink', 'hero-texto', 4.5, 'texto do hero (desktop)'],
+  ['hero-titulo-cor', 'hero-titulo', 3, 'título do hero (desktop, texto grande)'],
+  ['bordo-dark', 'hero-texto', 4.5, 'texto do hero (desktop)'],
   ['bordo-dark', 'rosa', 4.5, 'texto da faixa de ajuda (celular)'],
   ['bordo-dark', 'white', 4.5, 'título da faixa de ajuda (desktop)'],
   ['ink', 'rosa-soft', 4.5, 'texto do CTA final (celular)'],
@@ -78,8 +79,9 @@ const pairs = [
   ['white', 'bordo-dark', 4.5, 'hover do botão'],
   ['rosa', 'bordo', 4.5, 'textos sobre bordô'],
   ['rosa', 'bordo-dark', 4.5, 'rodapé'],
-  ['rosa', 'hero-veu', 4.5, 'label e texto do hero (celular, sobre o véu)'],
-  ['white', 'hero-veu', 4.5, 'título do hero (celular, sobre o véu)'],
+  ['hero-titulo-cor', 'hero-titulo-m', 3, 'título do hero (celular, texto grande)'],
+  ['bordo', 'hero-texto-m', 4.5, 'texto do hero (celular)'],
+  ['white', 'bordo', 4.5, 'botão do hero (celular): branco sobre bordô'],
   ['erro', 'white', 4.5, 'mensagens de erro nos campos da sacola'],
   ['erro', 'creme', 4.5, 'mensagens de erro sobre o creme'],
   ['white', 'ink', 4.5, 'badge "Esgotada" sobre a foto'],
