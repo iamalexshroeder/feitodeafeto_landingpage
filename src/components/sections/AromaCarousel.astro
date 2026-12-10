@@ -5,14 +5,16 @@
 // Arraste com o mouse, use as setas ou o teclado.
 import { candles, aromaPhotos } from '../../data/content';
 
-// Verso do card: cada aroma tem a sua cor (Figma › Componentes › Card Aroma, estado "Aberto").
-// Baunilha é a única clara, com texto escuro (#2a1418).
-const verso: Record<string, { bg: string; fg: string; soft: string; line: string }> = {
-  'pimenta-rosa': { bg: '#390c11', fg: '#ffffff', soft: '#f6dde1', line: 'rgb(255 255 255 / 0.15)' },
-  baunilha: { bg: '#fcbd62', fg: '#2a1418', soft: '#2a1418', line: 'rgb(42 20 24 / 0.35)' },
-  'morango-com-champanhe': { bg: '#861311', fg: '#ffffff', soft: '#f6dde1', line: 'rgb(255 255 255 / 0.15)' },
-  'perfume-das-fadas': { bg: '#4c2a4f', fg: '#ffffff', soft: '#f6dde1', line: 'rgb(255 255 255 / 0.15)' },
-  'cereja-com-avela': { bg: '#530513', fg: '#ffffff', soft: '#f6dde1', line: 'rgb(255 255 255 / 0.15)' },
+// Verso do card: cada aroma tem a sua cor e o seu tamanho de título (Figma › Componentes › Card Aroma,
+// estado "Aberto"). Pimenta Rosa usa creme (#fcf8f5) em todo o texto; Baunilha é a única clara, com texto
+// escuro (#2a1418). Títulos: 36 px em Pimenta Rosa e Baunilha, 32 px nos nomes maiores.
+const claro = 'rgb(255 255 255 / 0.15)';
+const verso: Record<string, { bg: string; fg: string; soft: string; line: string; title: string }> = {
+  'pimenta-rosa': { bg: '#390c11', fg: '#fcf8f5', soft: '#fcf8f5', line: 'rgb(252 248 245 / 0.15)', title: '2.25rem' },
+  baunilha: { bg: '#fcbd62', fg: '#2a1418', soft: '#2a1418', line: 'rgb(42 20 24 / 0.35)', title: '2.25rem' },
+  'morango-com-champanhe': { bg: '#861311', fg: '#ffffff', soft: '#f6dde1', line: claro, title: '2rem' },
+  'perfume-das-fadas': { bg: '#4c2a4f', fg: '#ffffff', soft: '#f6dde1', line: claro, title: '2rem' },
+  'cereja-com-avela': { bg: '#530513', fg: '#ffffff', soft: '#f6dde1', line: claro, title: '2rem' },
 };
 ---
 
@@ -55,7 +57,7 @@ const verso: Record<string, { bg: string; fg: string; soft: string; line: string
           class="aroma-card"
           tabindex="0"
           aria-labelledby={`aroma-${c.id}`}
-          style={`--aroma-bg:${verso[c.id].bg};--aroma-fg:${verso[c.id].fg};--aroma-soft:${verso[c.id].soft};--aroma-line:${verso[c.id].line}`}
+          style={`--aroma-bg:${verso[c.id].bg};--aroma-fg:${verso[c.id].fg};--aroma-soft:${verso[c.id].soft};--aroma-line:${verso[c.id].line};--aroma-title:${verso[c.id].title}`}
         >
           <div class="aroma-card__inner">
             <div class="aroma-card__face aroma-card__front">
@@ -216,6 +218,7 @@ const verso: Record<string, { bg: string; fg: string; soft: string; line: string
   /* Verso do card: fundo sólido na cor do aroma (Figma), com texto claro (ou escuro na Baunilha). */
   .aroma-card__info {
     justify-content: flex-end;
+    gap: 40px;
     background: var(--aroma-bg, var(--color-bordo));
     color: var(--aroma-fg, #fff);
     opacity: 0;
@@ -225,8 +228,16 @@ const verso: Record<string, { bg: string; fg: string; soft: string; line: string
   .aroma-card__fg {
     color: var(--aroma-fg, #fff);
   }
+  /* Nome no verso: 36 px (Pimenta Rosa, Baunilha) ou 32 px, linha de 32 px, sem espaçamento negativo (Figma). */
+  .aroma-card__title {
+    font-size: var(--aroma-title, 2rem);
+    line-height: 32px;
+    letter-spacing: 0;
+    font-weight: 600;
+  }
   .aroma-card__soft {
     color: var(--aroma-soft, var(--color-rosa));
+    letter-spacing: 0.08em;
   }
   .aroma-card__row {
     border-top: 1px solid var(--aroma-line, rgb(255 255 255 / 0.15));

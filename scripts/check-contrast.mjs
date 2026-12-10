@@ -105,6 +105,8 @@ Object.assign(c, versos);
 for (const id of Object.keys(versos)) {
   if (id === 'verso-baunilha') {
     pairs.push(['ink', id, 4.5, 'verso do card de aroma: texto, rótulos e título (Baunilha, fundo claro)']);
+  } else if (id === 'verso-pimenta') {
+    pairs.push(['creme', id, 4.5, 'verso do card de aroma: todo o texto em creme (Pimenta Rosa)']);
   } else {
     pairs.push(['white', id, 4.5, `verso do card de aroma: título e notas (${id.slice(6)})`]);
     pairs.push(['rosa', id, 4.5, `verso do card de aroma: rótulos (${id.slice(6)})`]);
