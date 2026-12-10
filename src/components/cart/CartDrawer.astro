@@ -542,15 +542,13 @@ const pix = Boolean(site.pix.key);
     align-items: center;
     min-height: 48px;
     padding: 0 16px;
-    border-radius: 999px;
     color: var(--color-bordo);
     font-weight: 600;
     font-size: var(--text-small);
-    box-shadow: inset 0 0 0 1px var(--color-line);
-    transition: background-color 0.2s;
+    text-underline-offset: 4px;
   }
   .cart__close:hover {
-    background: var(--color-rosa-soft);
+    text-decoration: underline;
   }
   /* Esvaziar: ação destrutiva e secundária, 48px de altura; pede um segundo toque para confirmar. */
   .cart__clear {
