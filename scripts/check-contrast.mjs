@@ -93,6 +93,23 @@ const exceptions = [['white', 'whatsapp', 4.5, 'botões do WhatsApp no desktop (
 c['rosa/80 sobre bordo'] = mix(c.rosa, c.bordo, 0.8);
 c['rosa/70 sobre bordo-dark'] = mix(c.rosa, c['bordo-dark'], 0.7);
 pairs.push(['rosa/80 sobre bordo', 'bordo', 4.5, 'labels do verso do card de aroma']);
+// Verso do card de aroma: cor própria por aroma (Figma › Card Aroma, estado Aberto).
+const versos = {
+  'verso-pimenta': '#390c11',
+  'verso-baunilha': '#fcbd62',
+  'verso-morango': '#861311',
+  'verso-fadas': '#4c2a4f',
+  'verso-cereja': '#530513',
+};
+Object.assign(c, versos);
+for (const id of Object.keys(versos)) {
+  if (id === 'verso-baunilha') {
+    pairs.push(['ink', id, 4.5, 'verso do card de aroma: texto, rótulos e título (Baunilha, fundo claro)']);
+  } else {
+    pairs.push(['white', id, 4.5, `verso do card de aroma: título e notas (${id.slice(6)})`]);
+    pairs.push(['rosa', id, 4.5, `verso do card de aroma: rótulos (${id.slice(6)})`]);
+  }
+}
 pairs.push(['rosa/70 sobre bordo-dark', 'bordo-dark', 4.5, 'rodapé (opacidade 70%)']);
 
 let fail = 0;

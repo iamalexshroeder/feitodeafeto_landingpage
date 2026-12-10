@@ -4,6 +4,16 @@
 // as informações (pirâmide olfativa e CTA) sobem por cima, num painel bordô. Sem giro.
 // Arraste com o mouse, use as setas ou o teclado.
 import { candles, aromaPhotos } from '../../data/content';
+
+// Verso do card: cada aroma tem a sua cor (Figma › Componentes › Card Aroma, estado "Aberto").
+// Baunilha é a única clara, com texto escuro (#2a1418).
+const verso: Record<string, { bg: string; fg: string; soft: string; line: string }> = {
+  'pimenta-rosa': { bg: '#390c11', fg: '#ffffff', soft: '#f6dde1', line: 'rgb(255 255 255 / 0.15)' },
+  baunilha: { bg: '#fcbd62', fg: '#2a1418', soft: '#2a1418', line: 'rgb(42 20 24 / 0.35)' },
+  'morango-com-champanhe': { bg: '#861311', fg: '#ffffff', soft: '#f6dde1', line: 'rgb(255 255 255 / 0.15)' },
+  'perfume-das-fadas': { bg: '#4c2a4f', fg: '#ffffff', soft: '#f6dde1', line: 'rgb(255 255 255 / 0.15)' },
+  'cereja-com-avela': { bg: '#530513', fg: '#ffffff', soft: '#f6dde1', line: 'rgb(255 255 255 / 0.15)' },
+};
 ---
 
 <div class="flex flex-col gap-8" data-carousel>
@@ -41,7 +51,12 @@ import { candles, aromaPhotos } from '../../data/content';
   <ul id="aromas-track" class="carousel-track" data-track aria-label="Aromas">
     {candles.map((c, i) => (
       <li class="carousel-slide" data-reveal style={`--reveal-delay:${i * 90}ms`}>
-        <article class="aroma-card" tabindex="0" aria-labelledby={`aroma-${c.id}`}>
+        <article
+          class="aroma-card"
+          tabindex="0"
+          aria-labelledby={`aroma-${c.id}`}
+          style={`--aroma-bg:${verso[c.id].bg};--aroma-fg:${verso[c.id].fg};--aroma-soft:${verso[c.id].soft};--aroma-line:${verso[c.id].line}`}
+        >
           <div class="aroma-card__inner">
             <div class="aroma-card__face aroma-card__front">
               <img
@@ -70,20 +85,20 @@ import { candles, aromaPhotos } from '../../data/content';
             </div>
 
             <div class="aroma-card__face aroma-card__info">
-              <p class="text-title text-white" aria-hidden="true">
+              <p class="aroma-card__title text-title" aria-hidden="true">
                 {c.name}
               </p>
               <div class="flex flex-col gap-2">
-                <p class="text-label uppercase text-rosa/80">Pirâmide olfativa</p>
+                <p class="aroma-card__soft text-label uppercase">Pirâmide olfativa</p>
                 <dl class="flex flex-col gap-2">
                   {[
                     ['Cabeça', c.notes.top],
                     ['Corpo', c.notes.heart],
                     ['Fundo', c.notes.base],
                   ].map(([label, value]) => (
-                    <div class="border-t border-white/15 pt-2">
-                      <dt class="text-label uppercase text-rosa/80">{label}</dt>
-                      <dd class="text-small text-white">{value}</dd>
+                    <div class="aroma-card__row pt-2">
+                      <dt class="aroma-card__soft text-label uppercase">{label}</dt>
+                      <dd class="aroma-card__fg text-small">{value}</dd>
                     </div>
                   ))}
                 </dl>
@@ -198,12 +213,23 @@ import { candles, aromaPhotos } from '../../data/content';
   .aroma-card__photo {
     transition: transform 1.2s var(--ease-out-soft);
   }
-  /* Painel de informações: bordô sólido onde há texto (AA), esmaecendo para a foto no topo. */
+  /* Verso do card: fundo sólido na cor do aroma (Figma), com texto claro (ou escuro na Baunilha). */
   .aroma-card__info {
     justify-content: flex-end;
-    background: linear-gradient(to top, var(--color-bordo) 0%, var(--color-bordo) 88%, rgb(107 30 46 / 0) 100%);
+    background: var(--aroma-bg, var(--color-bordo));
+    color: var(--aroma-fg, #fff);
     opacity: 0;
     transition: opacity 0.35s var(--ease-out-soft);
+  }
+  .aroma-card__title,
+  .aroma-card__fg {
+    color: var(--aroma-fg, #fff);
+  }
+  .aroma-card__soft {
+    color: var(--aroma-soft, var(--color-rosa));
+  }
+  .aroma-card__row {
+    border-top: 1px solid var(--aroma-line, rgb(255 255 255 / 0.15));
   }
   .aroma-card__info > * {
     transform: translateY(16px);
