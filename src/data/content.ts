@@ -398,6 +398,10 @@ export const faq: FaqItem[] = [
       'Escolha o modelo e o aroma e clique em "Adicionar à sacola". Na sacola, informe os dados de entrega e envie o pedido pelo WhatsApp, com a mensagem pronta; lá a gente combina a entrega e o pagamento.',
   },
   {
+    question: 'Qual o prazo de produção?',
+    answer: 'As velas são feitas sob encomenda e ficam prontas em poucos dias. Confirmamos o prazo no atendimento.',
+  },
+  {
     question: 'Vocês entregam onde?',
     answer: 'Entregamos em Santos e região. O dia e os detalhes da entrega a gente combina com você pelo WhatsApp.',
   },
@@ -409,10 +413,6 @@ export const faq: FaqItem[] = [
     question: 'Como funciona o kit com 3 velas?',
     answer:
       'Você escolhe o tamanho (3 de 100g por R$ 125,00 ou 3 de 40g por R$ 55,00) e os três aromas, iguais ou diferentes. Sai mais em conta que comprar as velas avulsas.',
-  },
-  {
-    question: 'Qual o prazo de produção?',
-    answer: 'As velas são feitas sob encomenda e ficam prontas em poucos dias. Confirmamos o prazo no atendimento.',
   },
   {
     question: 'Posso reaproveitar o pote?',

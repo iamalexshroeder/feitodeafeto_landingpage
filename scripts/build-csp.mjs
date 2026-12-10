@@ -56,7 +56,7 @@ const headers = `/*
   Cache-Control: public, max-age=31536000, immutable
 
 /img/*
-  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+  Cache-Control: public, max-age=3600, must-revalidate
 
 /brand/*
   Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
