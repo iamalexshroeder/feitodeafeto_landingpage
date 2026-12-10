@@ -52,7 +52,7 @@ const ESTOQUE_INICIAL: [string, number][] = [
   ['100g|Baunilha', 1],
   ['100g|Morango com Champanhe', 1],
   ['100g|Perfume das Fadas', 10],
-  ['100g|Cereja com Avelã', 4],
+  ['100g|Cereja com Avelã', 3],
   ['40g|Pimenta Rosa', 4],
   ['40g|Baunilha', 0],
   ['40g|Morango com Champanhe', 0],

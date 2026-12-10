@@ -13,7 +13,7 @@ export const estoque: Record<Tamanho, Record<string, number>> = {
     Baunilha: 1,
     'Morango com Champanhe': 1,
     'Perfume das Fadas': 10,
-    'Cereja com Avelã': 4,
+    'Cereja com Avelã': 3,
   },
   '40g': {
     'Pimenta Rosa': 4,
