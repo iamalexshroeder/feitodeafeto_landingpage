@@ -1,12 +1,14 @@
 ---
 // Página inicial = loja — Figma "E-commerce — nova versão" (página 215:112, Desktop 1440 215:113; versão
 // como no site: 226:123 desktop e 227:328 mobile).
-// Ordem do Figma "Landing Page": faixa + menu, hero, benefícios, aromas, modelos (com o kit), faixa de ajuda,
-// quem faz, depoimentos, como fazemos, dúvidas, CTA final e rodapé. Cada produto tem a sua página em /produtos/<produto>.
+// Ordem do Figma: faixa + menu, hero, avaliações, benefícios, modelos, aromas, faixa de ajuda, como fazemos,
+// quem faz, depoimentos, dúvidas, CTA final e rodapé (no celular, como fazemos vem antes da faixa). Melhorias: avaliações sob o hero e seção de
+// aromas (o menu do Figma aponta para ela). Cada produto tem a sua página em /produtos/<produto>.
 import Base from '../layouts/Base.astro';
 import LojaHeader from '../components/loja/LojaHeader.astro';
 import LojaHero from '../components/loja/LojaHero.astro';
-import ModelosLista from '../components/loja/ModelosLista.astro';
+import Avaliacoes from '../components/loja/Avaliacoes.astro';
+import Vitrine from '../components/loja/Vitrine.astro';
 import AromasLoja from '../components/loja/AromasLoja.astro';
 import AjudaEscura from '../components/loja/AjudaEscura.astro';
 import TrustStrip from '../components/sections/TrustStrip.astro';
@@ -31,18 +33,17 @@ const products = models.flatMap((m) => {
 <Base faq={faq} products={products}>
   <LojaHeader slot="header" />
   <LojaHero />
+  <Avaliacoes />
   <TrustStrip />
-  <AromasLoja />
-  <ModelosLista />
-  {/* Ordem do Figma "Landing Page": desktop quem faz → depoimentos → como fazemos;
-      celular: quem faz → como fazemos → depoimentos. */}
-  <AjudaEscura />
-  <div
-    class="flex flex-col max-lg:[&>#quem-faz]:order-1 max-lg:[&>#como-fazemos]:order-2 max-lg:[&>#depoimentos]:order-3"
-  >
+  <Vitrine />
+  {/* Ordem do Figma: desktop aromas → faixa de ajuda → como fazemos → quem faz → depoimentos;
+      celular: aromas → como fazemos → faixa de ajuda → quem faz → depoimentos. */}
+  <div class="flex flex-col max-lg:[&>#aromas]:-order-2 max-lg:[&>#como-fazemos]:-order-1">
+    <AromasLoja />
+    <AjudaEscura />
+    <HowWeMake />
     <Founder />
     <Testimonials />
-    <HowWeMake />
   </div>
   <Faq />
   <FinalCta />
