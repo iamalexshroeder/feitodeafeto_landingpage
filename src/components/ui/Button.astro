@@ -33,10 +33,10 @@ const styles = {
   <a
     href={href}
     class:list={[
-      'inline-flex items-center justify-center rounded-lg px-8 text-body leading-none font-semibold whitespace-nowrap transition-colors duration-200',
+      'inline-flex items-center justify-center rounded-lg text-body leading-none font-semibold whitespace-nowrap transition-colors duration-200',
       // No celular, os CTAs ocupam toda a largura disponível (respeitando o padding do container).
       // O botão "sm" (menu) mantém a largura do conteúdo.
-      size === 'sm' ? 'min-h-10 py-3' : 'min-h-[52px] py-[18px] max-sm:w-full lg:min-h-10 lg:px-6 lg:py-3',
+      size === 'sm' ? 'min-h-10 px-[30px] py-3' : 'min-h-[52px] px-8 py-[18px] max-sm:w-full lg:min-h-10 lg:px-6 lg:py-3',
       styles[variant],
       className,
     ]}
@@ -50,10 +50,10 @@ const styles = {
   <button
     type="button"
     class:list={[
-      'inline-flex items-center justify-center rounded-lg px-8 text-body leading-none font-semibold whitespace-nowrap transition-colors duration-200',
+      'inline-flex items-center justify-center rounded-lg text-body leading-none font-semibold whitespace-nowrap transition-colors duration-200',
       // No celular, os CTAs ocupam toda a largura disponível (respeitando o padding do container).
       // O botão "sm" (menu) mantém a largura do conteúdo.
-      size === 'sm' ? 'min-h-10 py-3' : 'min-h-[52px] py-[18px] max-sm:w-full lg:min-h-10 lg:px-6 lg:py-3',
+      size === 'sm' ? 'min-h-10 px-[30px] py-3' : 'min-h-[52px] px-8 py-[18px] max-sm:w-full lg:min-h-10 lg:px-6 lg:py-3',
       styles[variant],
       className,
     ]}
