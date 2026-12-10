@@ -237,3 +237,15 @@ button[data-esgotada] {
   color: var(--color-bordo);
   cursor: not-allowed;
 }
+
+/* Quebras de linha equilibradas (Figma): títulos e textos centralizados dividem as linhas por igual. */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+.text-center p,
+p.text-center,
+.text-center li {
+  text-wrap: balance;
+}

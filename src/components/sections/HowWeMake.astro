@@ -17,7 +17,7 @@ const icons: Record<string, string> = {
   <div class="container-page flex flex-col items-center gap-10 py-20 lg:gap-14 lg:py-24">
     <div class="flex flex-col items-center gap-4 text-center" data-reveal>
       <p class="text-label uppercase text-bordo lg:text-rosa">Como fazemos</p>
-      <h2 id="como-titulo" class="max-w-[760px] text-h2 text-ink lg:text-rosa">
+      <h2 id="como-titulo" class="max-w-[308px] text-h2 text-ink lg:max-w-[538px] lg:text-rosa">
         Do derretimento ao laço, tudo passa pelas nossas mãos
       </h2>
     </div>
@@ -33,7 +33,7 @@ const icons: Record<string, string> = {
             <path d={icons[step.icon]} fill="currentColor" />
           </svg>
           <h3 class="text-title text-ink">{step.title}</h3>
-          <p class="text-muted">{step.text}</p>
+          <p class="max-w-[225px] text-muted lg:max-w-[312px]">{step.text}</p>
         </li>
       ))}
     </ol>
