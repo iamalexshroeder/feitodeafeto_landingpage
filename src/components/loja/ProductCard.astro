@@ -142,6 +142,10 @@ const nInicial = aromas.find((a) => a.id === inicial)?.n;
 </article>
 
 <style>
+  /* Todos os aromas esgotados: card inteiro meio opaco. */
+  .is-todos-esgotados {
+    opacity: 0.6;
+  }
   /* Miniatura de aroma esgotado: apagada (continua clicável para ver a foto e a badge). */
   .is-esgotado img {
     opacity: 0.45;
@@ -171,6 +175,9 @@ const nInicial = aromas.find((a) => a.id === inicial)?.n;
       for (const i of card.querySelectorAll<HTMLInputElement>('input[data-aroma-id]'))
         i.closest('label')?.classList.toggle('is-esgotado', estaEsgotado(i));
       const esgotado = r ? estaEsgotado(r) : false;
+      // Todos os aromas esgotados: o card inteiro fica meio opaco (vela floral por enquanto).
+      const aromasDoCard = [...card.querySelectorAll<HTMLInputElement>('input[data-aroma-id]')];
+      card.classList.toggle('is-todos-esgotados', aromasDoCard.length > 0 && aromasDoCard.every((i) => estaEsgotado(i)));
       const resta = r?.dataset.stock ? left(r.dataset.stock) : undefined;
       const naSacola = !esgotado && resta === 0;
       if (stockText) stockText.textContent = resta === undefined || esgotado ? '' : naSacola ? '· todas na sacola' : `· ${textoEstoque(resta)}`;
