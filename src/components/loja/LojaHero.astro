@@ -1,13 +1,15 @@
 ---
-// Hero — Figma "Landing Page" › Hero (desktop 1:63, foto "image 13"; celular 47:44, foto "Foto").
-// Fundo bordô com a foto da vela sendo acesa; texto claro por cima. Desktop: texto à esquerda, foto
-// ocupa o hero inteiro (1440 × 700). Celular: foto no topo, que esmaece para o bordô, e textos na base.
+// Hero — Figma "Landing Page" › "Hero (nova)" (desktop 269:246, celular 269:526).
+// Foto das cinco velas em pirâmide sobre fundo rosa; texto bordô por cima. Desktop: texto à esquerda e selo
+// "coleção clássica" sobre a foto (texto do Figma, não faz parte da imagem). Celular: título e texto no topo,
+// foto atrás, botão na base.
 import Button from '../ui/Button.astro';
+import { whatsappLink } from '../../config/site';
 ---
 
 <section
   aria-labelledby="loja-hero-titulo"
-  class="relative isolate flex min-h-[680px] flex-col justify-end overflow-hidden bg-[#3c010e] lg:min-h-[700px] lg:justify-start"
+  class="relative isolate flex min-h-[638px] flex-col justify-between overflow-hidden bg-ink lg:min-h-[701px] lg:justify-start"
 >
   <picture>
     <source
@@ -18,38 +20,54 @@ import Button from '../ui/Button.astro';
     <source srcset="/img/hero-banner-mobile-520.webp 520w, /img/hero-banner-mobile.webp 780w" sizes="100vw" />
     <img
       src="/img/hero-banner-mobile.webp"
-      alt="Mão acendendo com um palito de fósforo a vela Pimenta Rosa da Feito de Afeto, sobre o braço de um sofá de couro"
+      alt="Cinco velas Feito de Afeto empilhadas em pirâmide: Baunilha, Perfume das Fadas, Cereja com Avelã, Morango com Champanhe e Pimenta Rosa"
       width="780"
       height="1385"
       fetchpriority="high"
-      class="absolute inset-0 -z-10 size-full object-cover object-top lg:object-right"
+      class="absolute inset-0 -z-10 size-full object-cover object-[center_24%] lg:object-right"
     />
   </picture>
 
-  <div class="container-page relative pt-[330px] pb-10 lg:pt-[130px] lg:pb-24">
+  <!-- Selo "coleção clássica" (Figma 296:381), sobre a foto, só no desktop. -->
+  <p
+    class="pointer-events-none absolute top-14 right-[max(306px,24.58vw)] w-[157px] text-bordo max-lg:hidden"
+    aria-label="Coleção clássica, para cada mood."
+  >
+    <span aria-hidden="true" class="block text-right text-[24.8px] leading-[34px] font-medium tracking-[-1.36px] text-[#974558]">coleção</span>
+    <span aria-hidden="true" class="-mt-3 block text-[43.1px] leading-[50px] font-bold tracking-[-2.31px]">clássica</span>
+    <span aria-hidden="true" class="-mt-1 block text-[10.85px] leading-[13px] font-semibold tracking-[-0.58px] text-[#763a38]">para cada mood.</span>
+  </p>
+
+  <div class="container-page relative flex flex-1 flex-col justify-between pt-[52px] pb-[37px] lg:block lg:flex-none lg:pt-[125px] lg:pb-24">
     <div class="flex w-full flex-col items-start gap-6 lg:max-w-[641px]">
-      <p class="text-label uppercase text-rosa">Velas aromáticas artesanais</p>
+      <p class="text-label uppercase text-bordo max-lg:hidden">Velas aromáticas artesanais</p>
       <h1
         id="loja-hero-titulo"
-        class="max-w-[342px] text-display text-white max-lg:leading-[38px] lg:max-w-none max-lg:tracking-[-0.03em] lg:text-[68px] lg:leading-[64px] lg:font-semibold"
+        class="max-w-[342px] text-display text-bordo max-lg:text-[40px] max-lg:leading-10 max-lg:tracking-[-3px] lg:max-w-none lg:text-[64px] lg:leading-16 lg:font-semibold lg:tracking-[-3px]"
       >
         Velas feitas à mão para perfumar seus momentos de afeto
       </h1>
-      <p class="max-w-[319px] text-body text-rosa lg:max-w-[513px] lg:text-body-l lg:font-medium">
-        Cera vegetal, aromas marcantes e um pote de vidro que continua com você depois da última chama. São cinco
-        aromas, cada um com a sua história.
+      <p class="-mt-3 max-w-[319px] text-body leading-6 text-bordo lg:mt-0 lg:max-w-[513px] lg:text-body-l lg:font-medium lg:text-bordo-dark">
+        <span class="lg:hidden">Cera vegetal, aromas marcantes e um pote de vidro que continua com você depois da última chama.</span>
+        <span class="max-lg:hidden">Cera vegetal, aromas marcantes e um pote de vidro que continua com você depois da última chama. São cinco aromas, cada um com a sua história.</span>
       </p>
-      <div class="flex w-full flex-wrap gap-4 max-lg:flex-col sm:w-auto lg:pt-2">
-        <Button href="#modelos" external={false} variant="soft" class="max-lg:bg-creme">Escolher minha vela</Button>
+      <div class="flex gap-4 max-lg:hidden lg:pt-2">
+        <Button
+          href={whatsappLink('Olá! Vim pelo site da Feito de Afeto e gostaria de ajuda com as velas.')}
+          class="bg-ink text-creme hover:bg-bordo-dark"
+        >
+          Fale com a gente
+        </Button>
         <Button
           href="#aromas"
           variant="secondary"
           external={false}
-          class="text-white shadow-[inset_0_0_0_1.5px_white] hover:bg-white hover:text-bordo max-lg:hidden"
+          class="text-bordo-dark shadow-[inset_0_0_0_1.5px_var(--color-bordo-dark)] hover:bg-bordo-dark hover:text-white"
         >
           Ver a coleção
         </Button>
       </div>
     </div>
+    <Button href="#modelos" external={false} variant="soft" class="bg-creme! lg:hidden">Escolher minha vela</Button>
   </div>
 </section>
