@@ -1,6 +1,5 @@
 ---
-// Loja — "Modelos" (Figma 216:205): fundo rosa suave, cabeçalho com label + título à esquerda e texto à
-// direita, 4 cards lado a lado (24 entre eles). Celular e tablet: carrossel com encaixe — um card por
+// Loja — "Modelos" (Figma 216:205): fundo rosa suave, cabeçalho centralizado (label, título e texto), 4 cards lado a lado (24 entre eles). Celular e tablet: carrossel com encaixe — um card por
 // gesto (scroll-snap-stop), sem "puxar" a página junto (overscroll contido) e sem o deslize de entrada nos cards.
 import ProductCard from './ProductCard.astro';
 import { lojaProdutos, type LojaProduto } from '../../data/loja';
@@ -23,16 +22,16 @@ const {
 <section id="modelos" aria-labelledby="vitrine-titulo" class="bg-rosa-soft py-20 lg:py-24">
   <div class="container-page flex flex-col gap-10 lg:gap-12">
     <div
-      class="flex flex-col items-center gap-4 text-center lg:flex-row lg:items-end lg:justify-between lg:text-left"
+      class="flex flex-col items-center gap-4 text-center"
       data-reveal
     >
-      <div class="flex max-w-[640px] flex-col items-center gap-4 lg:items-start">
+      <div class="flex max-w-[720px] flex-col items-center gap-4">
         <p class="text-label text-bordo-dark uppercase">{label}</p>
         <h2 id="vitrine-titulo" class="text-h2 text-bordo">
           {titulo}
         </h2>
       </div>
-      <p class="max-w-[340px] text-body-l text-muted lg:text-body">{texto}</p>
+      <p class="max-w-[520px] text-body-l text-muted">{texto}</p>
     </div>
     <ul
       class="vitrine -mx-[var(--gutter)] flex snap-x snap-mandatory gap-4 overflow-x-auto px-[var(--gutter)] pb-2 lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-6 lg:overflow-visible lg:px-0 lg:pb-0"
