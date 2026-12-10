@@ -12,7 +12,7 @@ Site da marca Feito de Afeto, construído a partir do design no Figma (via Figma
 | `DESIGN.md` | Identidade visual: tokens, tipografia, componentes, do's & don'ts — extraído do Figma | pronto |
 | `docs/briefing.md` | Briefing (fictício) da marca; o **conteúdo segue o Figma** | pronto |
 
-**Figma (fonte da verdade visual e de conteúdo):** https://www.figma.com/design/LTGkf5XlUZs3OcGsCbFeLG — página "E-commerce — nova versão" (215:112): design original da dona `215:113`, versão como no site `226:123` (desktop) e `227:328` (mobile), página de produto `227:541`/`227:668` e o quadro "Loja — Documentação" `228:218`. A landing antiga continua na página "Landing Page" (`1:49`/`47:37`), com seções reaproveitadas pela loja. Cada componente em `src/components/sections/` cita o node de origem. Imagens-fonte ficam em `assets/` (ver "Arquivos de imagem") e são otimizadas para `public/img/` com `npm run images`.
+**Figma (fonte da verdade visual e de conteúdo):** https://www.figma.com/design/LTGkf5XlUZs3OcGsCbFeLG — página "E-commerce — nova versão" (215:112): design original da dona `215:113`, versão como no site `226:123` (desktop) e `227:328` (mobile), página de produto `227:541`/`227:668` e o quadro "Loja — Documentação" `228:218`. A landing antiga continua na página "Landing Page" (`1:49`/`47:37`), com seções reaproveitadas pela loja. Cada componente em `src/components/sections/` cita o node de origem. Imagens-fonte ficam em `assets/` (ver "Arquivos de imagem") e são otimizadas para `public/fotos/` com `npm run images`.
 | `docs/requisitos-tecnicos.md` | SEO (title, description, semântica, JSON-LD, canonical, indexação), performance e responsividade | **obrigatório** |
 
 ## Definição de pronto

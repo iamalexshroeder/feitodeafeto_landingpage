@@ -6,10 +6,10 @@ import sharp from 'sharp';
 const DESK = 'assets/hero/hero-desktop.png';
 const MOB = 'assets/hero/hero-mobile.png';
 
-await sharp(DESK).resize(1440, 810).webp({ quality: 80 }).toFile('public/img/hero-banner.webp');
-await sharp(DESK).resize(960, 540).webp({ quality: 78 }).toFile('public/img/hero-banner-960.webp');
+await sharp(DESK).resize(1440, 810).webp({ quality: 80 }).toFile('public/fotos/hero-banner.webp');
+await sharp(DESK).resize(960, 540).webp({ quality: 78 }).toFile('public/fotos/hero-banner-960.webp');
 
-await sharp(MOB).resize(780, 1385).webp({ quality: 78 }).toFile('public/img/hero-banner-mobile.webp');
-await sharp(MOB).resize(520, 923).webp({ quality: 76 }).toFile('public/img/hero-banner-mobile-520.webp');
+await sharp(MOB).resize(780, 1385).webp({ quality: 78 }).toFile('public/fotos/hero-banner-mobile.webp');
+await sharp(MOB).resize(520, 923).webp({ quality: 76 }).toFile('public/fotos/hero-banner-mobile-520.webp');
 
-console.log('Hero gerado em public/img/hero-banner*.webp.');
+console.log('Hero gerado em public/fotos/hero-banner*.webp.');

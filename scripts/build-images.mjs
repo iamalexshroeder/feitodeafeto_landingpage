@@ -1,14 +1,14 @@
-// Otimiza as imagens-fonte de assets/ para public/img/ (WebP, em 2 larguras para o srcset).
+// Otimiza as imagens-fonte de assets/ para public/fotos/ (WebP, em 2 larguras para o srcset).
 // Uso: npm run images
 //
-//   assets/aromas/<aroma>.jpg                → public/img/aromas/<aroma>{-360,}.webp   (carrossel)
-//   assets/produto/100g/<aroma>.png          → public/img/100g/<aroma>{-640,}.webp     (modelo 100g, por aroma)
-//   assets/produto/40g/<aroma>.png           → public/img/40g/<aroma>{-640,}.webp      (modelo 40g, por aroma)
-//   assets/produto/kit/kit-<tamanho>.png     → public/img/kit/kit-<tamanho>{-640,}.webp (kit, por tamanho)
-//   assets/produto/floral/<aroma>.png        → public/img/floral/<aroma>{-640,-thumb,}.webp (vela floral de 100g)
-//   assets/fundadora/giovaneli.png           → public/img/fundadora{-400,}.webp      (Quem faz)
-//   assets/clientes/<nome>.png              → public/img/clientes/<nome>.webp (foto do depoimento, 120 × 120)
-//   assets/ui/avatar.svg                     → public/img/avatar.svg
+//   assets/aromas/<aroma>.jpg                → public/fotos/aromas/<aroma>{-360,}.webp   (carrossel)
+//   assets/produto/100g/<aroma>.png          → public/fotos/100g/<aroma>{-640,}.webp     (modelo 100g, por aroma)
+//   assets/produto/40g/<aroma>.png           → public/fotos/40g/<aroma>{-640,}.webp      (modelo 40g, por aroma)
+//   assets/produto/kit/kit-<tamanho>.png     → public/fotos/kit/kit-<tamanho>{-640,}.webp (kit, por tamanho)
+//   assets/produto/floral/<aroma>.png        → public/fotos/floral/<aroma>{-640,-thumb,}.webp (vela floral de 100g)
+//   assets/fundadora/giovaneli.png           → public/fotos/fundadora{-400,}.webp      (Quem faz)
+//   assets/clientes/<nome>.png              → public/fotos/clientes/<nome>.webp (foto do depoimento, 120 × 120)
+//   assets/ui/avatar.svg                     → public/fotos/avatar.svg
 //
 // <aroma> = id do aroma em src/data/content.ts. As larguras batem com o `srcset` dos componentes:
 // a versão sem sufixo é a maior (2x no desktop); a com sufixo atende o celular.
@@ -16,7 +16,7 @@ import { mkdirSync, copyFileSync } from 'node:fs';
 import sharp from 'sharp';
 
 const SRC = 'assets';
-const OUT = 'public/img';
+const OUT = 'public/fotos';
 const AROMAS = ['pimenta-rosa', 'baunilha', 'morango-com-champanhe', 'perfume-das-fadas', 'cereja-com-avela'];
 mkdirSync(`${OUT}/aromas`, { recursive: true });
 
@@ -118,4 +118,4 @@ for (const id of ['kit-100g', 'kit-40g']) {
 
 copyFileSync(`${SRC}/ui/avatar.svg`, `${OUT}/avatar.svg`);
 
-console.log('Imagens geradas em public/img/.');
+console.log('Imagens geradas em public/fotos/.');

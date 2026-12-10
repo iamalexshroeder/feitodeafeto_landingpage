@@ -26,20 +26,6 @@ export interface LojaProduto {
 
 export const lojaProdutos: LojaProduto[] = [
   {
-    slug: 'vela-floral-100g',
-    seoTitle: 'Vela floral de 100g em cera vegetal | Feito de Afeto',
-    seoDescription:
-      'Vela floral de 100g com flores de cera sobre a vela, feita à mão em Santos com cera vegetal e pote de vidro. Escolha o aroma e peça pelo WhatsApp.',
-    modelId: 'modelo-100g-floral',
-    etiqueta: 'Clássica',
-    resumo: 'Pote de vidro com tampa de madeira e cerca de 25h de queima.',
-    detalhe: '100g',
-    preco: 'R$ 55,00',
-    pasta: 'floral',
-    foto: '/img/floral/pimenta-rosa-640.webp',
-    alt: 'Vela floral de 100g Pimenta Rosa, com flores de cera vermelhas sobre a vela',
-  },
-  {
     slug: 'vela-100g',
     seoTitle: 'Vela aromática de 100g em cera vegetal | Feito de Afeto',
     seoDescription:
@@ -50,7 +36,7 @@ export const lojaProdutos: LojaProduto[] = [
     detalhe: '100g',
     preco: 'R$ 45,00',
     pasta: '100g',
-    foto: '/img/100g/pimenta-rosa-640.webp',
+    foto: '/fotos/100g/pimenta-rosa-640.webp',
     alt: 'Vela de 100g Pimenta Rosa acesa, em pote de vidro com tampa de madeira',
   },
   {
@@ -64,7 +50,7 @@ export const lojaProdutos: LojaProduto[] = [
     detalhe: '40g',
     preco: 'R$ 20,00',
     pasta: '40g',
-    foto: '/img/40g/pimenta-rosa-640.webp',
+    foto: '/fotos/40g/pimenta-rosa-640.webp',
     alt: 'Vela de 40g Pimenta Rosa acesa',
   },
   {
@@ -77,8 +63,22 @@ export const lojaProdutos: LojaProduto[] = [
     resumo: 'Monte o seu trio com os aromas que quiser, iguais ou diferentes.',
     detalhe: 'A partir de',
     preco: 'R$ 55,00',
-    foto: '/img/kit/kit-100g-640.webp',
+    foto: '/fotos/kit/kit-100g-640.webp',
     alt: 'Kit com 3 velas de 100g: uma na frente e duas atrás',
+  },
+  {
+    slug: 'vela-floral-100g',
+    seoTitle: 'Vela floral de 100g em cera vegetal | Feito de Afeto',
+    seoDescription:
+      'Vela floral de 100g com flores de cera sobre a vela, feita à mão em Santos com cera vegetal e pote de vidro. Escolha o aroma e peça pelo WhatsApp.',
+    modelId: 'modelo-100g-floral',
+    etiqueta: 'Clássica',
+    resumo: 'Pote de vidro com tampa de madeira e cerca de 25h de queima.',
+    detalhe: '100g',
+    preco: 'R$ 55,00',
+    pasta: 'floral',
+    foto: '/fotos/floral/pimenta-rosa-640.webp',
+    alt: 'Vela floral de 100g Pimenta Rosa, com flores de cera vermelhas sobre a vela',
   },
 ];
 

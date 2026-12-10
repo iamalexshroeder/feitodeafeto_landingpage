@@ -90,30 +90,30 @@ export const models: Model[] = [
     estoque: 'floral',
     media: {
       kind: 'photo',
-      src: '/img/floral/pimenta-rosa.webp',
+      src: '/fotos/floral/pimenta-rosa.webp',
       alt: 'Vela floral de 100g Pimenta Rosa acesa, com flores de cera vermelhas sobre a vela, em pote de vidro com a tampa de madeira ao lado',
       width: 1200,
       height: 1120,
       // Uma foto por aroma: a mesma vela floral com o rótulo de cada aroma.
       byAroma: {
         'Pimenta Rosa': {
-          src: '/img/floral/pimenta-rosa.webp',
+          src: '/fotos/floral/pimenta-rosa.webp',
           alt: 'Vela floral de 100g Pimenta Rosa acesa, com flores de cera vermelhas sobre a vela, em pote de vidro com a tampa de madeira ao lado',
         },
         Baunilha: {
-          src: '/img/floral/baunilha.webp',
+          src: '/fotos/floral/baunilha.webp',
           alt: 'Vela floral de 100g Baunilha acesa, com flores de cera vermelhas sobre a vela, em pote de vidro com a tampa de madeira ao lado',
         },
         'Morango com Champanhe': {
-          src: '/img/floral/morango-com-champanhe.webp',
+          src: '/fotos/floral/morango-com-champanhe.webp',
           alt: 'Vela floral de 100g Morango com Champanhe acesa, com flores de cera vermelhas sobre a vela, em pote de vidro com a tampa de madeira ao lado',
         },
         'Perfume das Fadas': {
-          src: '/img/floral/perfume-das-fadas.webp',
+          src: '/fotos/floral/perfume-das-fadas.webp',
           alt: 'Vela floral de 100g Perfume das Fadas acesa, com flores de cera vermelhas sobre a vela, em pote de vidro com a tampa de madeira ao lado',
         },
         'Cereja com Avelã': {
-          src: '/img/floral/cereja-com-avela.webp',
+          src: '/fotos/floral/cereja-com-avela.webp',
           alt: 'Vela floral de 100g Cereja com Avelã acesa, com flores de cera vermelhas sobre a vela, em pote de vidro com a tampa de madeira ao lado',
         },
       },
@@ -135,29 +135,29 @@ export const models: Model[] = [
     estoque: '100g',
     media: {
       kind: 'photo',
-      src: '/img/100g/pimenta-rosa.webp',
+      src: '/fotos/100g/pimenta-rosa.webp',
       alt: 'Vela de 100g Pimenta Rosa acesa, em pote de vidro, com a tampa de madeira ao lado',
       width: 1200,
       height: 1120,
       byAroma: {
         'Pimenta Rosa': {
-          src: '/img/100g/pimenta-rosa.webp',
+          src: '/fotos/100g/pimenta-rosa.webp',
           alt: 'Vela de 100g Pimenta Rosa acesa, em pote de vidro, com a tampa de madeira ao lado',
         },
         Baunilha: {
-          src: '/img/100g/baunilha.webp',
+          src: '/fotos/100g/baunilha.webp',
           alt: 'Vela de 100g Baunilha acesa, em pote de vidro, com a tampa de madeira ao lado',
         },
         'Morango com Champanhe': {
-          src: '/img/100g/morango-com-champanhe.webp',
+          src: '/fotos/100g/morango-com-champanhe.webp',
           alt: 'Vela de 100g Morango com Champanhe acesa, em pote de vidro, com a tampa de madeira ao lado',
         },
         'Perfume das Fadas': {
-          src: '/img/100g/perfume-das-fadas.webp',
+          src: '/fotos/100g/perfume-das-fadas.webp',
           alt: 'Vela de 100g Perfume das Fadas acesa, em pote de vidro, com a tampa de madeira ao lado',
         },
         'Cereja com Avelã': {
-          src: '/img/100g/cereja-com-avela.webp',
+          src: '/fotos/100g/cereja-com-avela.webp',
           alt: 'Vela de 100g Cereja com Avelã acesa, em pote de vidro, com a tampa de madeira ao lado',
         },
       },
@@ -179,29 +179,29 @@ export const models: Model[] = [
     media: {
       kind: 'photo',
       // Começa num aroma disponível (Baunilha e Morango com Champanhe estão esgotados).
-      src: '/img/40g/pimenta-rosa.webp',
+      src: '/fotos/40g/pimenta-rosa.webp',
       alt: 'Vela de 40g Pimenta Rosa acesa, em pote de vidro, com a rolha de cortiça ao lado',
       width: 1200,
       height: 1120,
       byAroma: {
         'Pimenta Rosa': {
-          src: '/img/40g/pimenta-rosa.webp',
+          src: '/fotos/40g/pimenta-rosa.webp',
           alt: 'Vela de 40g Pimenta Rosa acesa, em pote de vidro, com a rolha de cortiça ao lado',
         },
         'Cereja com Avelã': {
-          src: '/img/40g/cereja-com-avela.webp',
+          src: '/fotos/40g/cereja-com-avela.webp',
           alt: 'Vela de 40g Cereja com Avelã acesa, em pote de vidro, com a rolha de cortiça ao lado',
         },
         Baunilha: {
-          src: '/img/40g/baunilha.webp',
+          src: '/fotos/40g/baunilha.webp',
           alt: 'Vela de 40g Baunilha acesa, em pote de vidro, com a rolha de cortiça ao lado',
         },
         'Perfume das Fadas': {
-          src: '/img/40g/perfume-das-fadas.webp',
+          src: '/fotos/40g/perfume-das-fadas.webp',
           alt: 'Vela de 40g Perfume das Fadas acesa, em pote de vidro, com a rolha de cortiça ao lado',
         },
         'Morango com Champanhe': {
-          src: '/img/40g/morango-com-champanhe.webp',
+          src: '/fotos/40g/morango-com-champanhe.webp',
           alt: 'Vela de 40g Morango com Champanhe acesa, em pote de vidro, com a rolha de cortiça ao lado',
         },
       },
@@ -244,17 +244,17 @@ export const models: Model[] = [
     },
     media: {
       kind: 'photo',
-      src: '/img/kit/kit-100g.webp',
+      src: '/fotos/kit/kit-100g.webp',
       alt: 'Três velas de 100g acesas: Morango com Champanhe na frente, Baunilha e Cereja com Avelã atrás',
       width: 1200,
       height: 1120,
       bySize: {
         '100g': {
-          src: '/img/kit/kit-100g.webp',
+          src: '/fotos/kit/kit-100g.webp',
           alt: 'Três velas de 100g acesas: Morango com Champanhe na frente, Baunilha e Cereja com Avelã atrás',
         },
         '40g': {
-          src: '/img/kit/kit-40g.webp',
+          src: '/fotos/kit/kit-40g.webp',
           alt: 'Três velas de 40g acesas: Pimenta Rosa na frente, Baunilha e Perfume das Fadas atrás',
         },
       },
@@ -265,11 +265,11 @@ export const models: Model[] = [
 
 /** Foto de cada aroma no carrossel (Moodboard do Figma); versão de celular com sufixo -360. */
 export const aromaPhotos: Record<string, string> = {
-  'pimenta-rosa': '/img/aromas/pimenta-rosa.webp',
-  baunilha: '/img/aromas/baunilha.webp',
-  'morango-com-champanhe': '/img/aromas/morango-com-champanhe.webp',
-  'perfume-das-fadas': '/img/aromas/perfume-das-fadas.webp',
-  'cereja-com-avela': '/img/aromas/cereja-com-avela.webp',
+  'pimenta-rosa': '/fotos/aromas/pimenta-rosa.webp',
+  baunilha: '/fotos/aromas/baunilha.webp',
+  'morango-com-champanhe': '/fotos/aromas/morango-com-champanhe.webp',
+  'perfume-das-fadas': '/fotos/aromas/perfume-das-fadas.webp',
+  'cereja-com-avela': '/fotos/aromas/cereja-com-avela.webp',
 };
 
 export const candles: Candle[] = [
@@ -366,19 +366,19 @@ export const testimonials = [
     quote:
       'Comprei a de Baunilha para mim e voltei para pegar mais duas de presente. O cheiro fica no quarto mesmo apagada.',
     author: 'Jadhe Nunes',
-    photo: '/img/clientes/jadhe-nunes.webp',
+    photo: '/fotos/clientes/jadhe-nunes.webp',
     detail: 'Comprou Baunilha',
   },
   {
     quote: 'Atendimento pelo WhatsApp super rápido. Me ajudaram a escolher e acertaram em cheio.',
     author: 'Edmur',
-    photo: '/img/clientes/edimur.webp',
+    photo: '/fotos/clientes/edimur.webp',
     detail: 'Comprou Morango com Champanhe',
   },
   {
     quote: 'A Pimenta Rosa virou a vela oficial da minha sala. E o pote eu reaproveitei.',
     author: 'Julia Pereira',
-    photo: '/img/clientes/julia-pereira.webp',
+    photo: '/fotos/clientes/julia-pereira.webp',
     detail: 'Comprou Pimenta Rosa',
   },
 ];

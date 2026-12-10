@@ -55,7 +55,7 @@ const headers = `/*
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
-/img/*
+/fotos/*
   Cache-Control: public, max-age=3600, must-revalidate
 
 /brand/*

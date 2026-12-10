@@ -98,7 +98,7 @@ const nInicial = aromas.find((a) => a.id === inicial)?.n;
                 data-stock={a.chave}
               />
               <img
-                src={`/img/${p.pasta}/${a.id}-thumb.webp`}
+                src={`/fotos/${p.pasta}/${a.id}-thumb.webp`}
                 alt=""
                 width="160"
                 height="160"
@@ -195,7 +195,7 @@ const nInicial = aromas.find((a) => a.id === inicial)?.n;
       const r = escolhido();
       if (!r || !pasta) return;
       if (nome) nome.textContent = r.value;
-      if (photo) photo.src = `/img/${pasta}/${r.dataset.aromaId}-640.webp`;
+      if (photo) photo.src = `/fotos/${pasta}/${r.dataset.aromaId}-640.webp`;
       sync();
     });
     sync();
@@ -207,7 +207,7 @@ const nInicial = aromas.find((a) => a.id === inicial)?.n;
         title: card.dataset.title ?? '',
         detail: r.value,
         unit: Number(card.dataset.unit ?? 0),
-        thumb: `/img/${pasta}/${r.dataset.aromaId}-thumb.webp`,
+        thumb: `/fotos/${pasta}/${r.dataset.aromaId}-thumb.webp`,
         stock: r.dataset.stock ? [r.dataset.stock] : undefined,
       });
       if (!ok) return sync();
