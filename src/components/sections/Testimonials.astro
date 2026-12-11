@@ -18,13 +18,13 @@ import { testimonials } from '../../data/content';
   <ul class="grid w-full gap-6 md:grid-cols-3">
     {testimonials.map((t, i) => (
       <li class="flex" data-reveal style={`--reveal-delay: ${i * 100}ms`}>
-        <figure class="flex w-full flex-col gap-6 rounded-[var(--radius-card)] border border-line bg-white px-8 py-10 lg:gap-5 lg:py-9">
+        <figure class="flex w-full flex-col gap-6 rounded-[var(--radius-card)] border border-line bg-white px-8 py-10 lg:min-h-[317px] lg:gap-5 lg:py-9">
           {/* Celular (Figma 49:87): autoria, estrelas e depois o texto. Desktop: texto em cima, autoria no rodapé. */}
           <blockquote class="text-body-l text-ink max-lg:order-3">“{t.quote}”</blockquote>
           <p class="stars max-lg:order-2 lg:hidden" aria-hidden="true">
             ★★★★★
           </p>
-          <figcaption class="flex items-center gap-4 max-lg:order-1 lg:mt-auto">
+          <figcaption class="flex items-center gap-4 max-lg:order-1 min-[376px]:max-lg:-mr-4 lg:mt-auto">
             <img
               src={t.photo ?? '/fotos/avatar.svg'}
               alt=""
@@ -36,7 +36,7 @@ import { testimonials } from '../../data/content';
             />
             <span class="flex flex-col">
               <span class="font-semibold text-ink">{t.author}</span>
-              <span class="text-small text-muted">{t.detail}</span>
+              <span class="text-small text-muted min-[376px]:max-lg:whitespace-nowrap">{t.detail}</span>
             </span>
           </figcaption>
         </figure>

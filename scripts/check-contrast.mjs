@@ -91,7 +91,10 @@ const pairs = [
   ['bordo-dark', 'tint-cereja', 4.5, 'título da faixa de ajuda (desktop)'],
 ];
 // Exceções aprovadas pela dona do projeto (aparecem como aviso, não reprovam).
-const exceptions = [['white', 'whatsapp', 4.5, 'botões do WhatsApp no desktop (verde do Figma, escolha de marca)']];
+const exceptions = [
+  ['white', 'whatsapp', 4.5, 'botões do WhatsApp (verde do Figma, escolha de marca)'],
+  ['creme', 'whatsapp', 4.5, 'botão "Tirar dúvida no WhatsApp" no celular (texto creme do Figma sobre o verde)'],
+];
 c['rosa/80 sobre bordo'] = mix(c.rosa, c.bordo, 0.8);
 c['rosa/70 sobre bordo-dark'] = mix(c.rosa, c['bordo-dark'], 0.7);
 pairs.push(['rosa/80 sobre bordo', 'bordo', 4.5, 'labels do verso do card de aroma']);
