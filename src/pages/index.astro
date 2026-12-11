@@ -8,7 +8,6 @@ import Base from '../layouts/Base.astro';
 import LojaHeader from '../components/loja/LojaHeader.astro';
 import LojaHero from '../components/loja/LojaHero.astro';
 import Vitrine from '../components/loja/Vitrine.astro';
-import AromasLoja from '../components/loja/AromasLoja.astro';
 import AjudaEscura from '../components/loja/AjudaEscura.astro';
 import TrustStrip from '../components/sections/TrustStrip.astro';
 import Founder from '../components/sections/Founder.astro';
@@ -34,10 +33,11 @@ const products = models.flatMap((m) => {
   <LojaHero />
   <TrustStrip />
   <Vitrine />
-  {/* Ordem do Figma: desktop aromas → faixa de ajuda → como fazemos → quem faz → depoimentos;
-      celular: aromas → como fazemos → faixa de ajuda → quem faz → depoimentos. */}
-  <div class="flex flex-col max-lg:[&>#aromas]:-order-2 max-lg:[&>#como-fazemos]:-order-1">
-    <AromasLoja />
+  {/* Ordem do Figma: desktop faixa de ajuda → como fazemos → quem faz → depoimentos;
+      celular: como fazemos → faixa de ajuda → quem faz → depoimentos. */}
+  <div class="flex flex-col max-lg:[&>#como-fazemos]:-order-1">
+    {/* Seção Aromas oculta no Figma ("Aromas (melhoria)", 269:357 / 269:617): fora do site por enquanto.
+        O componente continua em src/components/loja/AromasLoja.astro; para voltar, importar e renderizar aqui. */}
     <AjudaEscura />
     <HowWeMake />
     <Founder />
