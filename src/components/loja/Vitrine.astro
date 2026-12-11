@@ -1,5 +1,5 @@
 ---
-// Loja — "Modelos" (Figma 216:205): fundo rosa suave, cabeçalho centralizado (label, título e texto), 4 cards lado a lado (24 entre eles). Celular e tablet: carrossel com encaixe — um card por
+// Loja — "Modelos" (Figma 216:205): fundo rosa suave, cabeçalho centralizado no desktop e alinhado à esquerda no celular (label, título e texto), 4 cards lado a lado (24 entre eles). Celular e tablet: carrossel com encaixe — um card por
 // gesto (scroll-snap-stop), sem "puxar" a página junto (overscroll contido) e sem o deslize de entrada nos cards.
 import ProductCard from './ProductCard.astro';
 import { lojaProdutos, type LojaProduto } from '../../data/loja';
@@ -22,12 +22,12 @@ const {
 <section id="modelos" aria-labelledby="vitrine-titulo" class="bg-creme py-20 lg:py-24">
   <div class="container-page flex flex-col gap-10 lg:gap-12">
     <div
-      class="flex flex-col items-center gap-4 text-center"
+      class="flex flex-col items-center gap-4 text-center max-lg:items-start max-lg:text-left"
       data-reveal
     >
-      <div class="flex max-w-[720px] flex-col items-center gap-4">
+      <div class="flex max-w-[720px] flex-col items-center gap-4 max-lg:items-start">
         <p class="text-label text-bordo-dark uppercase">{label}</p>
-        <h2 id="vitrine-titulo" class="max-w-[290px] text-h2 text-bordo lg:max-w-[640px]">
+        <h2 id="vitrine-titulo" class="max-w-[342px] text-h2 text-bordo lg:max-w-[640px]">
           {titulo}
         </h2>
       </div>
