@@ -22,7 +22,7 @@ const c = {
   'hero-texto': '#ebd1c5',
   'hero-titulo-m': '#c09576',
   'hero-texto-m': '#e7c8b7',
-  'hero-titulo-cor': '#68360c',
+  'hero-titulo-cor': '#6b1e2e',
 };
 
 function hex(h) {
