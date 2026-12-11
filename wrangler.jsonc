@@ -7,6 +7,8 @@
   "name": "feitodeafeto-landingpage",
   "main": "worker/index.ts",
   "compatibility_date": "2026-10-01",
+  // Guarda os logs do Worker (erros da API aparecem no painel do Cloudflare).
+  "observability": { "enabled": true },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

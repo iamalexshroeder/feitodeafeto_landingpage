@@ -152,7 +152,8 @@ import Base from '../layouts/Base.astro';
     background: var(--color-bordo);
     color: var(--color-white);
   }
-  :global(.painel__chip--cancelado) {
+  :global(.painel__chip--cancelado),
+  :global(.painel__chip--expirado) {
     background: var(--color-line);
     color: var(--color-ink);
   }
@@ -174,6 +175,8 @@ import Base from '../layouts/Base.astro';
     itens: { title: string; detail: string; qty: number; unit: number }[];
     total: number;
     cliente: string;
+    /** Quando a reserva solta as velas sozinha (ISO); só enquanto o pedido está "reservado". */
+    expira?: string | null;
   };
 
   const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
@@ -206,6 +209,8 @@ import Base from '../layouts/Base.astro';
   const nomes: Record<string, string> = { '100g': 'Vela de 100g', '40g': 'Vela de 40g', floral: 'Vela floral de 100g' };
   const rotulos: Record<string, string> = {
     reservado: 'Reservado · falta pagar',
+    confirmado: 'Confirmado · velas seguradas',
+    expirado: 'Expirado · velas devolvidas',
     pago: 'Pago',
     entregue: 'Entregue',
     cancelado: 'Cancelado',
@@ -281,12 +286,17 @@ import Base from '../layouts/Base.astro';
           hour: '2-digit',
           minute: '2-digit',
         });
-        const aberto = p.status === 'reservado' || p.status === 'pago' || p.status === 'sem_estoque';
+        const aberto = ['reservado', 'confirmado', 'pago', 'sem_estoque', 'expirado'].includes(p.status);
+        const ate = p.expira
+          ? new Date(p.expira).toLocaleString('pt-BR', { weekday: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+          : '';
         li.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2">
             <p class="font-semibold text-ink">Pedido nº ${esc(p.codigo)} <span class="text-small font-normal text-muted">· ${quando}</span></p>
             <span class="painel__chip painel__chip--${esc(p.status)}">${rotulos[p.status] ?? esc(p.status)}</span>
           </div>
           ${p.cliente ? `<p class="text-small text-muted">${esc(p.cliente)}</p>` : ''}
+          ${ate ? `<p class="text-small text-muted">As velas voltam para o estoque sozinhas em ${ate}, se o pedido não for confirmado ou pago.</p>` : ''}
+          ${p.status === 'expirado' ? '<p class="text-small text-muted">As velas já voltaram para o estoque. Se a cliente pagou, reative o pedido abaixo.</p>' : ''}
           <ul class="flex flex-col gap-1 text-small text-ink">${p.itens
             .map((i) => `<li>${i.qty}× ${esc(i.title)}${i.detail ? ` — ${esc(i.detail)}` : ''}</li>`)
             .join('')}</ul>
@@ -294,10 +304,12 @@ import Base from '../layouts/Base.astro';
           ${
             aberto
               ? `<div class="flex flex-wrap gap-2">
-              ${p.status === 'reservado' ? '<button type="button" class="painel__btn" data-acao="pago">Marcar como pago</button>' : ''}
+              ${p.status === 'reservado' ? '<button type="button" class="painel__btn painel__btn--ghost" data-acao="confirmado">Segurar as velas</button>' : ''}
+              ${['reservado', 'confirmado'].includes(p.status) ? '<button type="button" class="painel__btn" data-acao="pago">Marcar como pago</button>' : ''}
+              ${p.status === 'expirado' ? '<button type="button" class="painel__btn" data-acao="pago">Reativar como pago</button>' : ''}
               ${p.status === 'pago' ? '<button type="button" class="painel__btn" data-acao="entregue">Marcar como entregue</button>' : ''}
               <button type="button" class="painel__btn painel__btn--ghost" data-acao="cancelado">${
-                p.status === 'sem_estoque' ? 'Arquivar' : 'Cancelar e devolver ao estoque'
+                p.status === 'sem_estoque' || p.status === 'expirado' ? 'Arquivar' : 'Cancelar e devolver ao estoque'
               }</button>
             </div>`
               : ''
@@ -305,7 +317,7 @@ import Base from '../layouts/Base.astro';
         li.querySelectorAll<HTMLButtonElement>('[data-acao]').forEach((b) =>
           b.addEventListener('click', async () => {
             const acao = b.dataset.acao!;
-            if (acao === 'cancelado' && p.status !== 'sem_estoque' && !confirm(`Cancelar o pedido nº ${p.codigo}? As velas voltam para o estoque.`))
+            if (acao === 'cancelado' && p.status !== 'sem_estoque' && p.status !== 'expirado' && !confirm(`Cancelar o pedido nº ${p.codigo}? As velas voltam para o estoque.`))
               return;
             b.disabled = true;
             try {

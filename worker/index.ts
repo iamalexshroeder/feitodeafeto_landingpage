@@ -3,7 +3,9 @@
 // - POST /api/pedido                  a sacola reserva as velas quando a cliente toca em "Enviar pelo WhatsApp"
 // - GET  /api/painel                  estoque + últimos pedidos (painel, com senha)
 // - PUT  /api/painel/estoque          { chave, qtd } muda o estoque de uma vela
-// - POST /api/painel/pedido           { codigo, status } marca pago/entregue/cancelado (cancelar devolve as velas)
+// - POST /api/painel/pedido           { codigo, status } marca confirmado/pago/entregue/cancelado (cancelar devolve as velas)
+// Reserva com prazo: pedido "reservado" que ninguém confirmou ou pagou em HORAS_RESERVA horas vira "expirado" e as
+// velas voltam para o estoque (feito na hora, a cada chamada da API; não precisa de agendador).
 // Senha do painel: secret PAINEL_SENHA no Cloudflare (Workers & Pages › projeto › Settings › Variables and Secrets).
 
 interface D1Result<T> {
@@ -40,10 +42,18 @@ interface Pedido {
   total: number;
   cliente: string;
 }
+type Baixa = { chave: string; qtd: number }[];
 
 const CHAVE = /^(100g|40g|floral)\|[\p{L} ]{2,40}$/u;
 const CODIGO = /^[A-Z0-9]{6,12}$/;
-const STATUS = ['pago', 'entregue', 'cancelado'] as const;
+const STATUS = ['confirmado', 'pago', 'entregue', 'cancelado'] as const;
+
+// Prazo da reserva. Só pedidos criados a partir de EXPIRA_A_PARTIR_DE (UTC, hora da publicação desta regra)
+// expiram sozinhos: os pedidos antigos continuam como estavam, até a dona marcar pago ou cancelar.
+const HORAS_RESERVA = 24;
+const EXPIRA_A_PARTIR_DE = '2026-12-11 20:00:00';
+// Status em que o pedido está segurando velas do estoque.
+const SEGURANDO = "('reservado','confirmado','pago','entregue')";
 
 // Banco novo (o deploy cria vazio): tabelas e estoque inicial, uma vez por instância. Tudo "IF NOT EXISTS" /
 // "OR IGNORE": rodar de novo não muda nada (nem apaga o estoque já mexido pelo painel). Igual a migrations/0001.
@@ -127,6 +137,29 @@ async function senhaOk(request: Request, env: Env) {
   return diff === 0;
 }
 
+/** Devolve as velas ao estoque e muda o status, tudo ou nada. Só vale se o pedido ainda estiver nos status `de`
+ *  (a conferência fica dentro do próprio lote, então duas chamadas ao mesmo tempo não devolvem em dobro). */
+function devolver(env: Env, codigo: string, baixa: Baixa, para: string, de: string) {
+  return env.DB.batch([
+    ...baixa.map((b) =>
+      env.DB.prepare(
+        `UPDATE estoque SET qtd = qtd + ?, atualizado = datetime('now') WHERE chave = ? AND EXISTS (SELECT 1 FROM pedidos WHERE codigo = ? AND status IN ${de})`,
+      ).bind(b.qtd, b.chave, codigo),
+    ),
+    env.DB.prepare(`UPDATE pedidos SET status = ? WHERE codigo = ? AND status IN ${de}`).bind(para, codigo),
+  ]);
+}
+
+/** Pedidos reservados há mais de HORAS_RESERVA horas, sem confirmação nem pagamento, soltam as velas. */
+async function expirarReservas(env: Env) {
+  const { results } = await env.DB.prepare(
+    "SELECT codigo, baixa FROM pedidos WHERE status = 'reservado' AND criado >= ? AND criado < datetime('now', ?) LIMIT 50",
+  )
+    .bind(EXPIRA_A_PARTIR_DE, `-${HORAS_RESERVA} hours`)
+    .all<Pedido>();
+  for (const p of results) await devolver(env, p.codigo, JSON.parse(p.baixa) as Baixa, 'expirado', "('reservado')");
+}
+
 // Pedido vindo da sacola: baixa as velas de uma vez só (transação). Se alguma faltar, nada baixa e o pedido
 // fica como "sem_estoque" para a dona combinar com a cliente.
 async function novoPedido(request: Request, env: Env) {
@@ -187,12 +220,23 @@ async function painel(request: Request, env: Env, rota: string) {
   if (!(await senhaOk(request, env))) return json({ erro: 'Senha incorreta.' }, 401);
 
   if (rota === '/api/painel' && request.method === 'GET') {
+    await expirarReservas(env).catch((e) => console.error('expirarReservas', e));
     const { results } = await env.DB.prepare(
       'SELECT codigo, criado, status, itens, baixa, total, cliente FROM pedidos ORDER BY id DESC LIMIT 60',
     ).all<Pedido>();
     return json({
       estoque: await lerEstoque(env),
-      pedidos: results.map((p) => ({ ...p, itens: JSON.parse(p.itens), baixa: JSON.parse(p.baixa) })),
+      horasReserva: HORAS_RESERVA,
+      pedidos: results.map((p) => ({
+        ...p,
+        itens: JSON.parse(p.itens),
+        baixa: JSON.parse(p.baixa),
+        // Quando a reserva solta as velas sozinha (só enquanto estiver "reservado").
+        expira:
+          p.status === 'reservado' && p.criado >= EXPIRA_A_PARTIR_DE
+            ? new Date(Date.parse(p.criado.replace(' ', 'T') + 'Z') + HORAS_RESERVA * 3_600_000).toISOString()
+            : null,
+      })),
     });
   }
 
@@ -215,13 +259,34 @@ async function painel(request: Request, env: Env, rota: string) {
     const p = await env.DB.prepare('SELECT status, baixa FROM pedidos WHERE codigo = ?').bind(body.codigo).first<Pedido>();
     if (!p) return json({ erro: 'pedido não encontrado' }, 404);
     if (p.status === 'cancelado') return json({ erro: 'pedido já cancelado' }, 409);
-    const devolver = body.status === 'cancelado' ? (JSON.parse(p.baixa) as { chave: string; qtd: number }[]) : [];
-    await env.DB.batch([
-      ...devolver.map((b) =>
-        env.DB.prepare("UPDATE estoque SET qtd = qtd + ?, atualizado = datetime('now') WHERE chave = ?").bind(b.qtd, b.chave),
-      ),
-      env.DB.prepare('UPDATE pedidos SET status = ? WHERE codigo = ?').bind(body.status, body.codigo),
-    ]);
+    const baixa = JSON.parse(p.baixa) as Baixa;
+
+    if (body.status === 'cancelado') {
+      // Segurando velas: devolve ao estoque. Expirado ou sem estoque: não há nada a devolver, só arquiva.
+      if (p.status === 'expirado' || p.status === 'sem_estoque')
+        await env.DB.prepare('UPDATE pedidos SET status = ? WHERE codigo = ?').bind('cancelado', body.codigo).run();
+      else await devolver(env, body.codigo!, baixa, 'cancelado', SEGURANDO);
+      return json({ ok: true });
+    }
+
+    if (p.status === 'expirado') {
+      // Reativar um pedido expirado: pega as velas de volta; se já não houver, nada muda.
+      try {
+        await env.DB.batch([
+          ...baixa.map((b) =>
+            env.DB.prepare(
+              "UPDATE estoque SET qtd = qtd - ?, atualizado = datetime('now') WHERE chave = ? AND EXISTS (SELECT 1 FROM pedidos WHERE codigo = ? AND status = 'expirado')",
+            ).bind(b.qtd, b.chave, body.codigo),
+          ),
+          env.DB.prepare("UPDATE pedidos SET status = ? WHERE codigo = ? AND status = 'expirado'").bind(body.status, body.codigo),
+        ]);
+      } catch {
+        return json({ erro: 'Não há velas suficientes no estoque para reativar este pedido.' }, 409);
+      }
+      return json({ ok: true });
+    }
+
+    await env.DB.prepare('UPDATE pedidos SET status = ? WHERE codigo = ?').bind(body.status, body.codigo).run();
     return json({ ok: true });
   }
 
@@ -233,12 +298,20 @@ export default {
     const rota = new URL(request.url).pathname.replace(/\/$/, '');
     try {
       if (rota.startsWith('/api/')) await prepararBanco(env);
-      if (rota === '/api/estoque' && request.method === 'GET') return json({ estoque: mapa(await lerEstoque(env)) });
-      if (rota === '/api/pedido' && request.method === 'POST') return await novoPedido(request, env);
+      if (rota === '/api/estoque' && request.method === 'GET') {
+        await expirarReservas(env).catch((e) => console.error('expirarReservas', e));
+        return json({ estoque: mapa(await lerEstoque(env)) });
+      }
+      if (rota === '/api/pedido' && request.method === 'POST') {
+        await expirarReservas(env).catch((e) => console.error('expirarReservas', e));
+        return await novoPedido(request, env);
+      }
       if (rota.startsWith('/api/painel')) return await painel(request, env, rota);
       if (rota.startsWith('/api/')) return json({ erro: 'não encontrado' }, 404);
       return env.ASSETS.fetch(request);
-    } catch {
+    } catch (e) {
+      // Fica nos logs do Cloudflare (Workers & Pages › projeto › Logs).
+      console.error('erro na API', request.method, rota, e instanceof Error ? e.message : e);
       return json({ erro: 'erro no servidor' }, 500);
     }
   },

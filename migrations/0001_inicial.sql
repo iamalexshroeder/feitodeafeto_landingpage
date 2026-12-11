@@ -9,7 +9,9 @@ CREATE TABLE IF NOT EXISTS estoque (
 );
 
 -- Pedido enviado pelo WhatsApp. "baixa" guarda as velas que saíram do estoque (para devolver se cancelar).
--- status: reservado (baixou o estoque, falta pagar), pago, entregue, cancelado (estoque devolvido),
+-- status: reservado (baixou o estoque, falta pagar; solta as velas sozinho depois de 24h, ver worker/index.ts),
+-- confirmado (dona segurou as velas, sem prazo), expirado (passou o prazo, velas devolvidas), pago, entregue,
+-- cancelado (estoque devolvido),
 -- sem_estoque (chegou quando já não havia vela: nada baixou, combinar com a cliente).
 CREATE TABLE IF NOT EXISTS pedidos (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
