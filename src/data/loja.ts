@@ -44,7 +44,7 @@ const natal = (
   modelId: 'modelo-natal',
   nome,
   aroma: nome,
-  etiqueta: 'Natal',
+  etiqueta: 'Novidade',
   resumo: `Vela de Natal de 100g, feita à mão, com o rótulo ${rotulo}.`,
   detalhe: '100g',
   preco: 'R$ 50,00',
