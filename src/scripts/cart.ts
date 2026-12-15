@@ -190,18 +190,21 @@ export function orderMessage(pix = false, codigo = ''): string {
   const c = customer;
   const street = [c.address.trim(), c.number.trim()].filter(Boolean).join(', ');
   const where = [street, c.complement.trim(), c.district.trim(), c.city.trim()].filter(Boolean).join(', ');
-  return [
-    codigo ? `Olá! Quero fazer este pedido (nº ${codigo}):` : 'Olá! Quero fazer este pedido:',
-    ...lines,
-    `Total: ${brl(total())} (frete a combinar)`,
+  // Blocos separados por linha em branco; *texto* vira negrito no WhatsApp.
+  const entrega = [
     c.name.trim() && `Nome: ${c.name.trim()}`,
-    where && `Endereço de entrega: ${where}`,
+    where && `Endereço: ${where}`,
     c.cep.trim() && `CEP: ${c.cep.trim()}`,
     c.notes.trim() && `Observações: ${c.notes.trim()}`,
-    pix ? 'Pagamento via Pix pelo QR code do site: envio o comprovante aqui.' : 'Pagamento via Pix.',
-  ]
-    .filter(Boolean)
-    .join('\n');
+  ].filter(Boolean);
+  const blocos = [
+    codigo ? `Olá! Quero fazer este pedido (nº ${codigo}).` : 'Olá! Quero fazer este pedido.',
+    ['*Itens*', ...lines].join('\n'),
+    `*Total:* ${brl(total())} (frete a combinar)`,
+    entrega.length ? ['*Entrega*', ...entrega].join('\n') : '',
+    pix ? '*Pagamento*\nPix pelo QR code do site. Envio o comprovante aqui.' : '*Pagamento*\nPix.',
+  ];
+  return blocos.filter(Boolean).join('\n\n');
 }
 
 export function track(event: string, data: Record<string, unknown> = {}) {
