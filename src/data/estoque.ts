@@ -5,7 +5,7 @@
 // precisa mexer aqui; dá para atualizar de vez em quando para o HTML sair mais perto do real.
 // 0 = esgotada (badge "Esgotada" e fora da sacola).
 
-export type Tamanho = '100g' | '40g' | 'floral';
+export type Tamanho = '100g' | '40g' | 'floral' | 'natal';
 
 export const estoque: Record<Tamanho, Record<string, number>> = {
   '100g': {
@@ -28,6 +28,13 @@ export const estoque: Record<Tamanho, Record<string, number>> = {
     'Morango com Champanhe': 0,
     'Perfume das Fadas': 0,
     'Cereja com Avelã': 0,
+  },
+  // Edição especial de Natal (100g). ATENÇÃO: números de partida até a dona informar o estoque real (0 = esgotada).
+  natal: {
+    'Figo Caramelizado': 0,
+    Panetone: 0,
+    'Maçã com Canela': 0,
+    'Ginger Bread': 0,
   },
 };
 

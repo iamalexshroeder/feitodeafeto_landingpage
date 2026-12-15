@@ -206,7 +206,7 @@ import Base from '../layouts/Base.astro';
     window.setTimeout(() => status.textContent === t && (status.textContent = ''), 4000);
   };
 
-  const nomes: Record<string, string> = { '100g': 'Vela de 100g', '40g': 'Vela de 40g', floral: 'Vela floral de 100g' };
+  const nomes: Record<string, string> = { '100g': 'Vela de 100g', '40g': 'Vela de 40g', floral: 'Vela floral de 100g', natal: 'Vela de Natal (100g)' };
   const rotulos: Record<string, string> = {
     reservado: 'Reservado · falta pagar',
     confirmado: 'Confirmado · velas seguradas',
@@ -224,7 +224,7 @@ import Base from '../layouts/Base.astro';
       grupos.set(t, [...(grupos.get(t) ?? []), l]);
     }
     estoqueEl.replaceChildren(
-      ...['100g', '40g', 'floral']
+      ...['natal', '100g', '40g', 'floral']
         .filter((t) => grupos.has(t))
         .map((t) => {
           const card = document.createElement('div');

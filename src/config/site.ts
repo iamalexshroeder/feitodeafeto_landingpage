@@ -8,7 +8,7 @@ export const site = {
   themeColor: '#6B1E2E',
   defaultTitle: 'Velas Aromáticas Artesanais em Santos | Feito de Afeto',
   defaultDescription:
-    'Velas aromáticas de cera vegetal feitas à mão em Santos. Cinco aromas, potes de 100g e 40g e kit com 3. Entrega em Santos e região: peça pelo WhatsApp.',
+    'Velas aromáticas artesanais feitas à mão em Santos. Edição especial de Natal: Figo Caramelizado, Panetone, Maçã com Canela e Ginger Bread. Peça já.',
   ogImage: '/og-image.png',
   // Raster quadrado para o schema; os SVGs do logo ficam em /brand. Gerados por `npm run brand`.
   logo: '/brand/logo-512.png',

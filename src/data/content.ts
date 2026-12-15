@@ -74,7 +74,11 @@ export interface Model {
   tint: Tint;
 }
 
-export const models: Model[] = [
+/**
+ * Modelos à venda no site. Por enquanto só a edição especial de Natal; as velas de sempre (100g, 40g, floral e kit)
+ * estão em `modelosArquivados` (fora do site, sem página nem card) e voltam juntando de novo a esta lista.
+ */
+export const modelosArquivados: Model[] = [
   {
     id: 'modelo-100g-floral',
     label: 'Clássica',
@@ -263,6 +267,45 @@ export const models: Model[] = [
   },
 ];
 
+/** Aromas da edição especial de Natal (nomes como nos rótulos): id = nome do arquivo da foto em /fotos/natal. */
+export const aromasNatal = [
+  { id: 'figo-caramelizado', name: 'Figo Caramelizado' },
+  { id: 'panetone', name: 'Panetone' },
+  { id: 'maca-com-canela', name: 'Maçã com Canela' },
+  { id: 'ginger-bread', name: 'Ginger Bread' },
+];
+
+const fotoNatal = (id: string, nome: string) => ({
+  src: `/fotos/natal/${id}.webp`,
+  alt: `Vela de Natal de 100g ${nome}, em pote de vidro com tampa de madeira e rótulo da edição especial Feliz Natal`,
+});
+
+/** Vendidos hoje: a edição especial de Natal (fotos de estúdio enviadas pela dona; dados dos rótulos: 100g, cera de coco, feito à mão). */
+export const models: Model[] = [
+  {
+    id: 'modelo-natal',
+    label: 'Edição especial de Natal',
+    name: 'Vela de Natal',
+    orderName: 'vela de Natal de 100g',
+    description:
+      'Edição especial de Natal, feita à mão em pote de vidro com tampa de madeira. Quatro aromas, cada um com o seu rótulo Feliz Natal.',
+    specs: ['100g', 'Cera de coco', 'Feito à mão'],
+    price: 'R$ 50,00',
+    priceValue: 50,
+    order: { type: 'single' },
+    esgotados: esgotadosEm('natal'),
+    estoque: 'natal',
+    media: {
+      kind: 'photo',
+      ...fotoNatal('figo-caramelizado', 'Figo Caramelizado'),
+      width: 1200,
+      height: 1120,
+      byAroma: Object.fromEntries(aromasNatal.map((a) => [a.name, fotoNatal(a.id, a.name)])),
+    },
+    tint: 'pimenta-rosa',
+  },
+];
+
 /** Foto de cada aroma no carrossel (Moodboard do Figma); versão de celular com sufixo -360. */
 export const aromaPhotos: Record<string, string> = {
   'pimenta-rosa': '/fotos/aromas/pimenta-rosa.webp',
@@ -408,11 +451,6 @@ export const faq: FaqItem[] = [
   {
     question: 'Quais as formas de pagamento?',
     answer: 'Por enquanto, só Pix. A chave é enviada no atendimento pelo WhatsApp.',
-  },
-  {
-    question: 'Como funciona o kit com 3 velas?',
-    answer:
-      'Você escolhe o tamanho (3 de 100g por R$ 125,00 ou 3 de 40g por R$ 55,00) e os três aromas, iguais ou diferentes. Sai mais em conta que comprar as velas avulsas.',
   },
   {
     question: 'Posso reaproveitar o pote?',

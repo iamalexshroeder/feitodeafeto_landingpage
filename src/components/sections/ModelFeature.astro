@@ -8,7 +8,7 @@
 import Button from '../ui/Button.astro';
 import AromaSelect from '../ui/AromaSelect.astro';
 import { site, whatsappLink } from '../../config/site';
-import { candles, type Model } from '../../data/content';
+import type { Model } from '../../data/content';
 import { chaveEstoque, emEstoque, textoEstoque } from '../../data/estoque';
 
 interface Props {
@@ -16,8 +16,10 @@ interface Props {
   reverse?: boolean;
   /** Na página do produto (/produtos/<produto>) o nome do modelo é o h1. */
   headingLevel?: 1 | 3;
+  /** Título exibido (a página de uma vela de Natal mostra o aroma); a sacola continua com o nome do modelo. */
+  titulo?: string;
 }
-const { model, reverse = false, headingLevel = 3 } = Astro.props;
+const { model, reverse = false, headingLevel = 3, titulo } = Astro.props;
 const Heading = headingLevel === 1 ? 'h1' : 'h3';
 
 const tints = {
@@ -39,14 +41,12 @@ const byAroma = model.media.kind === 'photo' ? model.media.byAroma : undefined;
 const variants = model.media.kind === 'photo' ? (model.media.byAroma ?? model.media.bySize ?? {}) : {};
 const gallery =
   byAroma && order?.type === 'single'
-    ? candles
-        .filter((c) => byAroma[c.name])
-        .map((c) => ({
-          name: c.name,
-          esgotado: (model.esgotados ?? []).includes(c.name),
-          chave: model.estoque ? chaveEstoque(model.estoque, c.name) : undefined,
-          thumb: byAroma[c.name].thumb ?? byAroma[c.name].src.replace('.webp', '-thumb.webp'),
-        }))
+    ? Object.entries(byAroma).map(([name, v]) => ({
+        name,
+        esgotado: (model.esgotados ?? []).includes(name),
+        chave: model.estoque ? chaveEstoque(model.estoque, name) : undefined,
+        thumb: v.thumb ?? v.src.replace('.webp', '-thumb.webp'),
+      }))
     : [];
 // Modelo com uma foto só (vela floral): a sacola mostra a miniatura dessa foto, não a do aroma.
 const cartThumb =
@@ -140,7 +140,7 @@ const slots = order?.type === 'kit' ? [1, 2, 3] : [1];
   <div class="flex flex-col items-start gap-6" data-reveal style="--reveal-delay: 120ms">
     <p class="text-label uppercase text-bordo max-lg:-mb-4">{model.label}</p>
     <Heading id={headingId} class="text-h2 text-ink">
-      {model.name}
+      {titulo ?? model.name}
     </Heading>
     <p class="max-w-[504px] text-body-l text-muted">{model.description}</p>
 
@@ -211,7 +211,7 @@ const slots = order?.type === 'kit' ? [1, 2, 3] : [1];
               <span class="text-label uppercase">Aroma:</span>{' '}
               <span class="font-semibold text-ink" data-aroma-name aria-live="polite">
                 {defaultAroma}
-              </span>
+              </span>{' '}
               {model.estoque && (
                 <span data-stock-text>
                   {(() => {

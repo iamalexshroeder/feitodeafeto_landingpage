@@ -5,7 +5,7 @@
 // Aroma esgotado (model.esgotados): miniatura apagada; escolhido, mostra a badge "Esgotada" na foto e o botão trava.
 // Estoque (model.estoque): ao lado do aroma, quantas restam; com todas já na sacola, o botão trava.
 import Button from '../ui/Button.astro';
-import { candles } from '../../data/content';
+import { aromasNatal, candles } from '../../data/content';
 import { chaveEstoque, emEstoque, textoEstoque } from '../../data/estoque';
 import { modeloDo, urlDo, type LojaProduto } from '../../data/loja';
 
@@ -19,14 +19,16 @@ const model = modeloDo(p);
 const Heading = headingLevel === 2 ? 'h2' : 'h3';
 const url = urlDo(p);
 const esgotados = model.esgotados ?? [];
+// Vela de aroma único (Natal): sem escolha, só o aroma do card (o botão e o estoque usam o mesmo caminho do seletor).
+const fixo = Boolean(p.aroma);
 const aromas = p.pasta
-  ? candles.map((c) => {
+  ? (p.aroma ? aromasNatal.filter((c) => c.name === p.aroma) : candles).map((c) => {
       const chave = model.estoque ? chaveEstoque(model.estoque, c.name) : undefined;
       return { id: c.id, name: c.name, esgotado: esgotados.includes(c.name), chave, n: chave ? emEstoque(chave) : undefined };
     })
   : [];
-const inicial = aromas.find((a) => !a.esgotado)?.id ?? 'pimenta-rosa';
-const nomeInicial = candles.find((c) => c.id === inicial)?.name ?? '';
+const inicial = aromas.find((a) => !a.esgotado)?.id ?? aromas[0]?.id ?? 'pimenta-rosa';
+const nomeInicial = aromas.find((a) => a.id === inicial)?.name ?? '';
 const nInicial = aromas.find((a) => a.id === inicial)?.n;
 ---
 
@@ -62,7 +64,7 @@ const nInicial = aromas.find((a) => a.id === inicial)?.n;
   <div class="flex flex-1 flex-col gap-2 px-2">
     <Heading class="font-semibold text-ink">
       <a href={url} class="transition-colors hover:text-bordo">
-        {model.name}
+        {p.nome}
       </a>
     </Heading>
     <p class="text-muted text-pretty md:min-h-18 lg:text-balance">{p.resumo}</p>
@@ -72,7 +74,26 @@ const nInicial = aromas.find((a) => a.id === inicial)?.n;
       </span>
       <span class="text-label text-muted uppercase">{p.detalhe}</span>
     </p>
-    {aromas.length > 0 && (
+    {fixo && aromas[0] && (
+      <>
+        <p class="text-small text-muted" aria-live="polite">
+          <span data-stock-text data-plain>{aromas[0].n !== undefined ? textoEstoque(aromas[0].n) : ''}</span>
+        </p>
+        <input
+          type="radio"
+          name={`${p.slug}-aroma`}
+          value={aromas[0].name}
+          checked
+          class="sr-only"
+          tabindex="-1"
+          aria-hidden="true"
+          data-aroma-id={aromas[0].id}
+          data-esgotado={aromas[0].esgotado ? '' : undefined}
+          data-stock={aromas[0].chave}
+        />
+      </>
+    )}
+    {aromas.length > 0 && !fixo && (
       <fieldset class="flex flex-col gap-2 pt-1">
         <legend class="sr-only">Aroma</legend>
         <p class="text-small text-muted" aria-hidden="true">
@@ -115,7 +136,7 @@ const nInicial = aromas.find((a) => a.id === inicial)?.n;
       </fieldset>
     )}
     {/* Kit: no lugar das miniaturas, o que a pessoa escolhe na página dele (mantém os cards alinhados). */}
-    {aromas.length === 0 && (
+    {aromas.length === 0 && !fixo && (
       <div class="flex min-h-[64px] flex-col gap-1 pt-1 text-small text-muted">
         <p>
           Tamanho: <span class="font-semibold text-ink">100g ou 40g</span>
@@ -180,7 +201,9 @@ const nInicial = aromas.find((a) => a.id === inicial)?.n;
       card.classList.toggle('is-todos-esgotados', aromasDoCard.length > 0 && aromasDoCard.every((i) => estaEsgotado(i)));
       const resta = r?.dataset.stock ? left(r.dataset.stock) : undefined;
       const naSacola = !esgotado && resta === 0;
-      if (stockText) stockText.textContent = resta === undefined || esgotado ? '' : naSacola ? '· todas na sacola' : `· ${textoEstoque(resta)}`;
+      const pref = stockText?.hasAttribute('data-plain') ? '' : '· ';
+      if (stockText)
+        stockText.textContent = resta === undefined || esgotado ? '' : naSacola ? `${pref}todas na sacola` : `${pref}${textoEstoque(resta)}`;
       if (badge) badge.hidden = !esgotado;
       if (!btn) return;
       btn.toggleAttribute('data-esgotada', esgotado || naSacola);

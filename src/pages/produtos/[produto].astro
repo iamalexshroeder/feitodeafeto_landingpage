@@ -19,7 +19,11 @@ export function getStaticPaths() {
 
 const { slug } = Astro.props;
 const produto = lojaProdutos.find((p) => p.slug === slug)!;
-const model = modeloDo(produto);
+const base = modeloDo(produto);
+// Vela de Natal: o modelo é um só (4 aromas); cada página abre no aroma dela (foto e seleção).
+const aromaFoto = produto.aroma && base.media.kind === 'photo' ? base.media.byAroma?.[produto.aroma] : undefined;
+const model =
+  aromaFoto && base.media.kind === 'photo' ? { ...base, media: { ...base.media, src: aromaFoto.src, alt: aromaFoto.alt } } : base;
 const outros = lojaProdutos.filter((p) => p.slug !== slug);
 
 // JSON-LD: o produto desta página (o kit leva os dois preços, 3 de 40g e 3 de 100g).
@@ -45,17 +49,17 @@ const products = [{ id: model.id, name: model.name, description: model.descripti
       </li>
       <li aria-hidden="true">›</li>
       <li aria-current="page" class="font-semibold text-ink">
-        {model.name}
+        {produto.nome}
       </li>
     </ol>
   </nav>
-  <ModelFeature model={model} headingLevel={1} />
+  <ModelFeature model={model} headingLevel={1} titulo={produto.aroma ? `${model.name} ${produto.nome}` : undefined} />
   <TrustStrip />
   <Vitrine
     produtos={outros}
     label="Veja também"
-    titulo="Outros jeitos de levar afeto para casa"
-    texto="Todas feitas à mão, sob encomenda, com cera vegetal e pote de vidro."
+    titulo="Os outros aromas de Natal"
+    texto="Todas feitas à mão, em pote de vidro com tampa de madeira."
   />
   <FinalCta />
   <MobileCta />

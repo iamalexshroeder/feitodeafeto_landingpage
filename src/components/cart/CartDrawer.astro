@@ -868,7 +868,7 @@ const pix = Boolean(site.pix.key);
         ? `Enquanto você montava a sacola, o estoque mudou: ${falta
             .map(({ chave, resta }) => {
               const [tam, aroma] = chave.split('|');
-              const nome = tam === 'floral' ? `${aroma} (floral)` : `${aroma} de ${tam}`;
+              const nome = tam === 'floral' ? `${aroma} (floral)` : tam === 'natal' ? `${aroma} (Natal)` : `${aroma} de ${tam}`;
               return resta <= 0 ? `${nome} esgotou` : `${nome}: só ${resta === 1 ? 'resta 1' : `restam ${resta}`}`;
             })
             .join('; ')}. Volte à sacola e ajuste.`

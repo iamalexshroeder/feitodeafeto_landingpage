@@ -2,3 +2,9 @@
 # Os links antigos de /loja (já compartilhados) continuam funcionando. Formato lido pelo Cloudflare.
 /loja    /                     301
 /loja/*  /produtos/:splat      301
+
+# Velas de sempre fora do site por enquanto (vitrine só com a edição de Natal): redirecionamento temporário (302).
+/produtos/vela-100g        /  302
+/produtos/vela-40g         /  302
+/produtos/kit-3-velas      /  302
+/produtos/vela-floral-100g /  302

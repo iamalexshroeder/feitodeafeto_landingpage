@@ -6,6 +6,7 @@
 //   assets/produto/40g/<aroma>.png           → public/fotos/40g/<aroma>{-640,}.webp      (modelo 40g, por aroma)
 //   assets/produto/kit/kit-<tamanho>.png     → public/fotos/kit/kit-<tamanho>{-640,}.webp (kit, por tamanho)
 //   assets/produto/floral/<aroma>.png        → public/fotos/floral/<aroma>{-640,-thumb,}.webp (vela floral de 100g)
+//   assets/produto/natal/<aroma>.png         → public/fotos/natal/<aroma>{-640,-thumb,}.webp (velas da edição especial de Natal)
 //   assets/fundadora/giovaneli.png           → public/fotos/fundadora{-400,}.webp      (Quem faz)
 //   assets/clientes/<nome>.png              → public/fotos/clientes/<nome>.webp (foto do depoimento, 120 × 120)
 //   assets/ui/avatar.svg                     → public/fotos/avatar.svg
@@ -70,6 +71,24 @@ for (const id of AROMAS) {
     .resize(160, 160, { fit: 'cover' })
     .webp({ quality: 78 })
     .toFile(`${OUT}/floral/${id}-thumb.webp`);
+}
+// Edição especial de Natal (100g): uma foto por aroma, em estúdio (1254 × 1254), recorte central na proporção da caixa.
+// Ids dos aromas: figo-caramelizado, panetone, maca-com-canela, ginger-bread.
+const NATAL = ['figo-caramelizado', 'panetone', 'maca-com-canela', 'ginger-bread'];
+mkdirSync(`${OUT}/natal`, { recursive: true });
+for (const id of NATAL) {
+  // Recorte em volta da vela (a foto tem muita margem): 880 × 821 a partir de (187, 200).
+  await variants(`${SRC}/produto/natal/${id}.png`, `${OUT}/natal/${id}`, {
+    crop: { left: 187, top: 200, width: 880, height: 821 },
+    large: { w: 1200, h: 1120 },
+    small: { w: 640, h: 597 },
+    quality: 82,
+  });
+  await sharp(`${SRC}/produto/natal/${id}.png`)
+    .extract({ left: 187, top: 200, width: 880, height: 821 })
+    .resize(160, 160, { fit: 'cover' })
+    .webp({ quality: 78 })
+    .toFile(`${OUT}/natal/${id}-thumb.webp`);
 }
 // Quem faz: foto da fundadora (Figma 192:111, 941 × 1672). Desktop: coluna de 343 × 609 (2x = 686);
 // celular: 343 × 369 com recorte no topo (object-position no CSS).

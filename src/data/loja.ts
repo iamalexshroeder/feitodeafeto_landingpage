@@ -6,6 +6,10 @@ import { models, type Model } from './content';
 export interface LojaProduto {
   slug: string;
   modelId: string;
+  /** Nome no card e na página (aroma da vela de Natal). */
+  nome: string;
+  /** Vela de aroma único (edição de Natal): o card não tem escolha de aroma, só este. */
+  aroma?: string;
   /** Etiqueta sobre a foto do card (Figma "Etiqueta"). */
   etiqueta: string;
   /** Descrição curta do card. */
@@ -15,7 +19,7 @@ export interface LojaProduto {
   /** Preço exibido no card (o kit mostra o menor). */
   preco: string;
   /** Pasta das fotos por aroma (troca ao escolher o aroma no card); o kit não tem. */
-  pasta?: 'floral' | '100g' | '40g';
+  pasta?: 'floral' | '100g' | '40g' | 'natal';
   /** Foto do card (versão de 640px). */
   foto: string;
   alt: string;
@@ -24,62 +28,68 @@ export interface LojaProduto {
   seoDescription: string;
 }
 
+/**
+ * Vitrine da loja: por enquanto só a edição especial de Natal (100g, R$ 50,00), uma vela por aroma.
+ * As velas de sempre (100g, 40g, kit e floral) saíram do site; os dados delas ficam em `modelosArquivados` (content.ts)
+ * e as páginas antigas redirecionam para a loja (public/_redirects).
+ */
+const natal = (
+  slug: string,
+  id: string,
+  nome: string,
+  rotulo: string,
+  seoDescription: string,
+): LojaProduto => ({
+  slug,
+  modelId: 'modelo-natal',
+  nome,
+  aroma: nome,
+  etiqueta: 'Natal',
+  resumo: `Vela de Natal de 100g, feita à mão, com o rótulo ${rotulo}.`,
+  detalhe: '100g',
+  preco: 'R$ 50,00',
+  pasta: 'natal',
+  foto: `/fotos/natal/${id}-640.webp`,
+  alt: `Vela de Natal de 100g ${nome}, em pote de vidro com tampa de madeira e rótulo ${rotulo}`,
+  // Título de 50–60 caracteres (validate): a primeira variação que couber.
+  seoTitle:
+    [
+      `Vela de Natal ${nome} 100g | Feito de Afeto`,
+      `Vela de Natal ${nome} 100g em cera de coco | Feito de Afeto`,
+      `Vela de Natal ${nome}, edição especial | Feito de Afeto`,
+    ].find((t) => t.length >= 50 && t.length <= 60) ?? `Vela de Natal ${nome} | Feito de Afeto`,
+  seoDescription,
+});
+
 export const lojaProdutos: LojaProduto[] = [
-  {
-    slug: 'vela-100g',
-    seoTitle: 'Vela aromática de 100g em cera vegetal | Feito de Afeto',
-    seoDescription:
-      'Vela aromática de 100g feita à mão em Santos, com cera vegetal, pote de vidro e tampa de madeira. Cerca de 25h de queima. Escolha o aroma e peça já.',
-    modelId: 'modelo-100g',
-    etiqueta: 'Clássica',
-    resumo: 'O nosso formato de sempre, com cerca de 25h de queima.',
-    detalhe: '100g',
-    preco: 'R$ 45,00',
-    pasta: '100g',
-    foto: '/fotos/100g/pimenta-rosa-640.webp',
-    alt: 'Vela de 100g Pimenta Rosa acesa, em pote de vidro com tampa de madeira',
-  },
-  {
-    slug: 'vela-40g',
-    seoTitle: 'Vela aromática de 40g em cera vegetal | Feito de Afeto',
-    seoDescription:
-      'Vela aromática de 40g feita à mão em Santos, com cera vegetal e pote de vidro. Do tamanho certo para experimentar um aroma novo ou dar de presente.',
-    modelId: 'modelo-40g',
-    etiqueta: 'Mini',
-    resumo: 'Do tamanho certo para experimentar um aroma novo ou presentear.',
-    detalhe: '40g',
-    preco: 'R$ 20,00',
-    pasta: '40g',
-    foto: '/fotos/40g/pimenta-rosa-640.webp',
-    alt: 'Vela de 40g Pimenta Rosa acesa',
-  },
-  {
-    slug: 'kit-3-velas',
-    seoTitle: 'Kit com 3 velas aromáticas artesanais | Feito de Afeto',
-    seoDescription:
-      'Kit com 3 velas aromáticas feitas à mão em Santos: escolha o tamanho (100g ou 40g) e os três aromas, iguais ou diferentes. Mais em conta que as avulsas.',
-    modelId: 'kit-3-velas',
-    etiqueta: 'Para presentear',
-    resumo: 'Monte o seu trio com os aromas que quiser, iguais ou diferentes.',
-    detalhe: 'A partir de',
-    preco: 'R$ 55,00',
-    foto: '/fotos/kit/kit-100g-640.webp',
-    alt: 'Kit com 3 velas de 100g: uma na frente e duas atrás',
-  },
-  {
-    slug: 'vela-floral-100g',
-    seoTitle: 'Vela floral de 100g em cera vegetal | Feito de Afeto',
-    seoDescription:
-      'Vela floral de 100g com flores de cera sobre a vela, feita à mão em Santos com cera vegetal e pote de vidro. Escolha o aroma e peça pelo WhatsApp.',
-    modelId: 'modelo-100g-floral',
-    etiqueta: 'Clássica',
-    resumo: 'Pote de vidro com tampa de madeira e cerca de 25h de queima.',
-    detalhe: '100g',
-    preco: 'R$ 55,00',
-    pasta: 'floral',
-    foto: '/fotos/floral/pimenta-rosa-640.webp',
-    alt: 'Vela floral de 100g Pimenta Rosa, com flores de cera vermelhas sobre a vela',
-  },
+  natal(
+    'vela-natal-figo-caramelizado',
+    'figo-caramelizado',
+    'Figo Caramelizado',
+    'roxo',
+    'Vela de Natal Figo Caramelizado de 100g, edição especial feita à mão em Santos, com cera de coco, pote de vidro e tampa de madeira. R$ 50,00. Peça já.',
+  ),
+  natal(
+    'vela-natal-panetone',
+    'panetone',
+    'Panetone',
+    'verde',
+    'Vela de Natal Panetone de 100g, edição especial feita à mão em Santos, com cera de coco, pote de vidro e tampa de madeira. R$ 50,00. Peça pelo WhatsApp.',
+  ),
+  natal(
+    'vela-natal-maca-com-canela',
+    'maca-com-canela',
+    'Maçã com Canela',
+    'vermelho',
+    'Vela de Natal Maçã com Canela de 100g, edição especial feita à mão em Santos, com cera de coco, pote de vidro e tampa de madeira. R$ 50,00. Peça já.',
+  ),
+  natal(
+    'vela-natal-ginger-bread',
+    'ginger-bread',
+    'Ginger Bread',
+    'marrom',
+    'Vela de Natal Ginger Bread de 100g, edição especial feita à mão em Santos, com cera de coco, pote de vidro e tampa de madeira. R$ 50,00. Peça pelo WhatsApp.',
+  ),
 ];
 
 /** Endereço da página do produto. */

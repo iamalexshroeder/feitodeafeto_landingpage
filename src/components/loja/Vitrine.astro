@@ -13,9 +13,9 @@ interface Props {
 }
 const {
   produtos = lojaProdutos,
-  label = 'Os modelos',
-  titulo = 'Escolha o tamanho do seu afeto',
-  texto = 'Todas feitas à mão, sob encomenda. Monte o seu pedido em poucos cliques.',
+  label = 'Edição especial de Natal',
+  titulo = 'Escolha o aroma do seu Natal',
+  texto = 'Quatro aromas, todos feitos à mão. Monte o seu pedido em poucos cliques.',
 } = Astro.props;
 ---
 
@@ -35,7 +35,7 @@ const {
     </div>
     <ul
       class="vitrine -mx-[var(--gutter)] flex snap-x snap-mandatory gap-4 overflow-x-auto px-[var(--gutter)] pb-2 lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-6 lg:overflow-visible lg:px-0 lg:pb-0"
-      aria-label="Modelos à venda"
+      aria-label="Velas de Natal à venda"
     >
       {produtos.map((p, i) => (
         <li class="flex w-[78vw] max-w-[300px] shrink-0 snap-start lg:w-auto lg:max-w-none" data-reveal style={`--reveal-delay: ${i * 80}ms`}>
