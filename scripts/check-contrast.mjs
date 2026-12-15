@@ -22,9 +22,9 @@ const c = {
   'hero-n-titulo': '#b3856b',
   'hero-n-texto': '#90613d',
   'hero-n-btn2': '#5a1717',
-  'hero-titulo-m': '#c09576',
-  'hero-texto-m': '#e7c8b7',
-  'hero-titulo-cor': '#6b1e2e',
+  // Celular (Natal): foto escura + degradê no topo; limites conservadores (medido em hero-banner-mobile.webp: título 6,4:1 e texto 13:1 no pior ponto, 360 a 430 px).
+  'hero-m-titulo': '#9c3535',
+  'hero-m-texto': '#7a1a1a',
 };
 
 function hex(h) {
@@ -83,9 +83,9 @@ const pairs = [
   ['white', 'bordo-dark', 4.5, 'hover do botão'],
   ['rosa', 'bordo', 4.5, 'textos sobre bordô'],
   ['rosa', 'bordo-dark', 4.5, 'rodapé'],
-  ['hero-titulo-cor', 'hero-titulo-m', 3, 'título do hero (celular, texto grande)'],
-  ['bordo', 'hero-texto-m', 4.5, 'texto do hero (celular)'],
-  ['white', 'bordo', 4.5, 'botão do hero (celular): branco sobre bordô'],
+  ['white', 'hero-m-titulo', 3, 'título do hero (celular, Natal, texto grande)'],
+  ['creme', 'hero-m-texto', 4.5, 'texto do hero (celular, Natal)'],
+  ['white', 'bordo-dark', 4.5, 'botão do hero (celular, Natal): branco sobre bordô escuro'],
   ['erro', 'white', 4.5, 'mensagens de erro nos campos da sacola'],
   ['erro', 'creme', 4.5, 'mensagens de erro sobre o creme'],
   ['white', 'ink', 4.5, 'badge "Esgotada" sobre a foto'],

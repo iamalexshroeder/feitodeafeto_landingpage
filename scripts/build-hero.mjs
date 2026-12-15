@@ -1,6 +1,5 @@
 // Otimiza as fotos do hero (Figma › Landing Page › Hero): desktop "image 13" e celular "Foto".
-// Fontes: assets/hero/hero-desktop.png (1799 × 874, edição de Natal, original) e assets/hero/hero-mobile.png (941 × 1671), vela
-// Pimenta Rosa sendo acesa. Uso: npm run hero
+// Fontes: assets/hero/hero-desktop.png (1799 × 874, edição de Natal, original) e assets/hero/hero-mobile.png (1088 × 1446, Natal). Uso: npm run hero
 import sharp from 'sharp';
 
 const DESK = 'assets/hero/hero-desktop.png';
@@ -19,7 +18,12 @@ await sharp(desktop).webp({ quality: 85 }).toFile('public/fotos/hero-banner.webp
 await sharp(desktop).resize(1440, 700, { fit: 'cover' }).webp({ quality: 82 }).toFile('public/fotos/hero-banner-1440.webp');
 await sharp(desktop).resize(960, 466, { fit: 'cover' }).webp({ quality: 80 }).toFile('public/fotos/hero-banner-960.webp');
 
-await sharp(MOB).resize(780, 1385).webp({ quality: 78 }).toFile('public/fotos/hero-banner-mobile.webp');
-await sharp(MOB).resize(520, 923).webp({ quality: 76 }).toFile('public/fotos/hero-banner-mobile-520.webp');
+// Celular (Natal): foto retrato 1088 × 1446 + escurecido no topo (0,6 → 0 em 45% da altura) para o texto branco.
+const SOBREPOSICAO_M = Buffer.from(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="1088" height="1446"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2="1446"><stop offset="0" stop-color="#2a0000" stop-opacity="0.6"/><stop offset="0.3" stop-color="#2a0000" stop-opacity="0.45"/><stop offset="0.45" stop-color="#2a0000" stop-opacity="0"/></linearGradient></defs><rect width="1088" height="1446" fill="url(#g)"/></svg>`,
+);
+const mobile = await sharp(MOB).composite([{ input: SOBREPOSICAO_M }]).png().toBuffer();
+await sharp(mobile).resize(780, 1037).webp({ quality: 80 }).toFile('public/fotos/hero-banner-mobile.webp');
+await sharp(mobile).resize(520, 691).webp({ quality: 78 }).toFile('public/fotos/hero-banner-mobile-520.webp');
 
 console.log('Hero gerado em public/fotos/hero-banner*.webp.');
