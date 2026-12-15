@@ -23,6 +23,8 @@ export interface LojaProduto {
   /** Foto do card (versão de 640px). */
   foto: string;
   alt: string;
+  /** Pirâmide olfativa (aparece na página do produto quando existe; a dona envia aroma por aroma). */
+  notas?: { cabeca: string; corpo: string; fundo: string };
   /** SEO da página do produto: título (50–60) e descrição (140–160 caracteres). */
   seoTitle: string;
   seoDescription: string;
@@ -39,6 +41,7 @@ const natal = (
   nome: string,
   rotulo: string,
   seoDescription: string,
+  notas?: LojaProduto['notas'],
 ): LojaProduto => ({
   slug,
   modelId: 'modelo-natal',
@@ -59,6 +62,7 @@ const natal = (
       `Vela de Natal ${nome}, edição especial | Feito de Afeto`,
     ].find((t) => t.length >= 50 && t.length <= 60) ?? `Vela de Natal ${nome} | Feito de Afeto`,
   seoDescription,
+  notas,
 });
 
 export const lojaProdutos: LojaProduto[] = [
@@ -68,6 +72,7 @@ export const lojaProdutos: LojaProduto[] = [
     'Figo Caramelizado',
     'roxo',
     'Vela de Natal Figo Caramelizado de 100g, edição especial feita à mão em Santos, com cera de coco, pote de vidro e tampa de madeira. R$ 50,00. Peça já.',
+    { cabeca: 'Cassis, Toranja e Acorde Verde', corpo: 'Maçã e Folha de Figo', fundo: 'Sândalo, Baunilha e Caramelo' },
   ),
   natal(
     'vela-natal-panetone',
@@ -75,6 +80,7 @@ export const lojaProdutos: LojaProduto[] = [
     'Panetone',
     'verde',
     'Vela de Natal Panetone de 100g, edição especial feita à mão em Santos, com cera de coco, pote de vidro e tampa de madeira. R$ 50,00. Peça pelo WhatsApp.',
+    { cabeca: 'Frutas cristalizadas e Limão Siciliano', corpo: 'Chocolate ao leite e Leite de Aveia', fundo: 'Baunilha e Cedro' },
   ),
   natal(
     'vela-natal-maca-com-canela',
@@ -82,6 +88,7 @@ export const lojaProdutos: LojaProduto[] = [
     'Maçã com Canela',
     'vermelho',
     'Vela de Natal Maçã com Canela de 100g, edição especial feita à mão em Santos, com cera de coco, pote de vidro e tampa de madeira. R$ 50,00. Peça já.',
+    { cabeca: 'Maçã, Abacaxi e Pera', corpo: 'Ameixa, Ylang-Ylang, Framboesa, Pêssego e Cravo', fundo: 'Açúcar, Baunilha e Canela' },
   ),
   natal(
     'vela-natal-ginger-bread',
@@ -89,6 +96,7 @@ export const lojaProdutos: LojaProduto[] = [
     'Ginger Bread',
     'marrom',
     'Vela de Natal Ginger Bread de 100g, edição especial feita à mão em Santos, com cera de coco, pote de vidro e tampa de madeira. R$ 50,00. Peça pelo WhatsApp.',
+    { cabeca: 'Laranja e Gengibre', corpo: 'Cravo e Canela', fundo: 'Musk, Baunilha, Cumarina e Caramelo' },
   ),
 ];
 

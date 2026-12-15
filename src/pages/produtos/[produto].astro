@@ -54,6 +54,28 @@ const products = [{ id: model.id, name: model.name, description: model.descripti
     </ol>
   </nav>
   <ModelFeature model={model} headingLevel={1} titulo={produto.aroma ? `${model.name} ${produto.nome}` : undefined} />
+  {produto.notas && (
+    <section aria-labelledby="piramide-titulo" class="container-page pb-12 lg:pb-16">
+      <div class="flex flex-col gap-6 rounded-[var(--radius-media)] bg-rosa-soft p-6 lg:gap-8 lg:p-12" data-reveal>
+        <div class="flex flex-col gap-2">
+          <p class="text-label text-bordo-dark uppercase">Especificações</p>
+          <h2 id="piramide-titulo" class="text-h3 text-bordo">Pirâmide olfativa: {produto.nome}</h2>
+        </div>
+        <dl class="grid gap-6 lg:grid-cols-3 lg:gap-8">
+          {[
+            ['Cabeça', produto.notas.cabeca],
+            ['Corpo', produto.notas.corpo],
+            ['Fundo', produto.notas.fundo],
+          ].map(([label, value]) => (
+            <div class="flex flex-col gap-1 border-t border-bordo/25 pt-4">
+              <dt class="text-label text-bordo-dark uppercase">{label}</dt>
+              <dd class="text-body-l text-ink">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  )}
   <TrustStrip />
   <Vitrine
     produtos={outros}
