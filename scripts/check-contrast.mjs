@@ -18,10 +18,10 @@ const c = {
   // Hero (foto clara do Figma): pior ponto (5% mais escuro) da parede atrás de cada texto, medido no render
   // sem o texto (desktop: hero-banner.webp; celular: hero-banner-mobile.webp).
   // Desktop: edição de Natal (foto escura, texto claro); pontos mais claros atrás de cada texto em hero-banner.webp.
-  'hero-n-label': '#3e0000',
-  'hero-n-titulo': '#aa7c65',
-  'hero-n-texto': '#653835',
-  'hero-n-btn2': '#410404',
+  'hero-n-label': '#490d0d',
+  'hero-n-titulo': '#b3856b',
+  'hero-n-texto': '#90613d',
+  'hero-n-btn2': '#5a1717',
   'hero-titulo-m': '#c09576',
   'hero-texto-m': '#e7c8b7',
   'hero-titulo-cor': '#6b1e2e',
