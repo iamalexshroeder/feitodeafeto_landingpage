@@ -33,7 +33,7 @@ const nInicial = aromas.find((a) => a.id === inicial)?.n;
 ---
 
 <article
-  class="product-card group relative flex h-full flex-col gap-4 rounded-2xl bg-white p-3 overflow-hidden"
+  class="product-card group relative flex h-full w-full flex-col gap-3 overflow-hidden rounded-2xl bg-white p-2 sm:gap-4 sm:p-3"
   data-product
   data-model={model.id}
   data-title={model.name}
@@ -51,25 +51,25 @@ const nInicial = aromas.find((a) => a.id === inicial)?.n;
       class="product-photo aspect-[258/280] w-full object-cover transition-transform duration-700 ease-[var(--ease-out-soft)] group-hover:scale-[1.04]"
       data-product-photo
     />
-    <span class="absolute top-3 left-3 rounded-full bg-creme px-3 py-1.5 text-label text-bordo-dark uppercase">
+    <span class="absolute top-2 left-2 rounded-full bg-creme px-2.5 py-1 text-label text-bordo-dark uppercase sm:top-3 sm:left-3 sm:px-3 sm:py-1.5">
       {p.etiqueta}
     </span>
     {(esgotados.length > 0 || model.estoque) && (
-      <span class="absolute top-3 right-3 rounded-full bg-ink px-3 py-1.5 text-label text-white uppercase" data-esgotada-badge hidden>
+      <span class="absolute right-2 bottom-2 rounded-full bg-ink px-2.5 py-1 text-label text-white uppercase sm:top-3 sm:right-3 sm:bottom-auto sm:px-3 sm:py-1.5" data-esgotada-badge hidden>
         Esgotada
       </span>
     )}
   </a>
 
-  <div class="flex flex-1 flex-col gap-2 px-2">
-    <Heading class="font-semibold text-ink">
+  <div class="flex flex-1 flex-col gap-1.5 px-1 sm:gap-2 sm:px-2">
+    <Heading class="text-[15px] leading-5 font-semibold text-ink sm:text-base sm:leading-6">
       <a href={url} class="transition-colors hover:text-bordo">
         {p.nome}
       </a>
     </Heading>
-    <p class="text-muted text-pretty md:min-h-18 lg:text-balance">{p.resumo}</p>
-    <p class="mt-auto flex items-center justify-between gap-2 pt-1">
-      <span class="text-h3 text-bordo max-lg:text-title lg:text-2xl lg:leading-8" data-product-price>
+    <p class="text-small text-muted text-pretty sm:text-base md:min-h-18 lg:text-balance">{p.resumo}</p>
+    <p class="mt-auto flex flex-wrap items-baseline justify-between gap-x-2 pt-1">
+      <span class="text-xl leading-7 font-semibold tracking-[-0.5px] text-bordo sm:text-title lg:text-2xl lg:leading-8" data-product-price>
         {p.preco}
       </span>
       <span class="text-label text-muted uppercase">{p.detalhe}</span>
@@ -150,7 +150,7 @@ const nInicial = aromas.find((a) => a.id === inicial)?.n;
 
   {p.pasta ? (
     <Button
-      class="w-full!"
+      class="w-full! max-sm:px-2! max-sm:text-[14px]!"
       data-product-add=""
     >
       Adicionar à sacola
@@ -188,7 +188,9 @@ const nInicial = aromas.find((a) => a.id === inicial)?.n;
     const escolhido = () => card.querySelector<HTMLInputElement>('input[data-aroma-id]:checked');
     const badge = card.querySelector<HTMLElement>('[data-esgotada-badge]');
     const btn = card.querySelector<HTMLButtonElement>('[data-product-add]');
-    const rotulo = btn?.textContent?.trim() ?? 'Adicionar à sacola';
+    // No celular (< 640px) o botão diz só "Adicionar"; de 640px para cima, "Adicionar à sacola".
+    const celular = window.matchMedia('(max-width: 639px)');
+    const rotuloAtual = () => (celular.matches ? 'Adicionar' : 'Adicionar à sacola');
     const stockText = card.querySelector<HTMLElement>('[data-stock-text]');
     // Aroma esgotado: badge na foto e botão travado com "Esgotada". Estoque: quantas ainda cabem na sacola.
     const sync = () => {
@@ -208,8 +210,11 @@ const nInicial = aromas.find((a) => a.id === inicial)?.n;
       if (!btn) return;
       btn.toggleAttribute('data-esgotada', esgotado || naSacola);
       btn.disabled = esgotado || naSacola;
-      btn.textContent = esgotado ? 'Esgotada' : naSacola ? 'Todas já na sacola' : rotulo;
+      btn.textContent = esgotado ? 'Esgotada' : naSacola ? 'Todas já na sacola' : rotuloAtual();
     };
+    celular.addEventListener('change', () => {
+      if (btn?.textContent !== 'Adicionado à sacola') sync();
+    });
     for (const ev of ['cart:change', 'estoque:change'])
       window.addEventListener(ev, () => {
         if (btn?.textContent !== 'Adicionado à sacola') sync();
