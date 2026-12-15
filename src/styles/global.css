@@ -14,6 +14,9 @@
   /* color/* */
   --color-bordo: #6b1e2e;
   --color-bordo-dark: #4a121f;
+  /* Natal (Figma): verde-floresta da faixa de aviso e do botão do hero no celular; âmbar do texto da faixa e do botão "Ver a coleção". */
+  --color-natal: #00250b;
+  --color-ambar: #ffbf57;
   --color-rosa: #f6dde1;
   --color-rosa-soft: #fbeef0;
   --color-creme: #fcf8f5;
