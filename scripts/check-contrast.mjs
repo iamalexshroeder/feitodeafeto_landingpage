@@ -16,13 +16,13 @@ const c = {
   'wood-dark': '#8e6a4c',
   whatsapp: '#37ce65',
   // Hero (foto clara do Figma): pior ponto (5% mais escuro) da parede atrás de cada texto, medido no render
-  // sem o texto (desktop: hero-banner.webp; celular: hero-banner-mobile.webp).
+  // sem o texto (desktop: hero-banner.webp; celular: hero-natal-mobile.webp).
   // Desktop: edição de Natal (foto escura, texto claro); pontos mais claros atrás de cada texto em hero-banner.webp.
   'hero-n-label': '#490d0d',
   'hero-n-titulo': '#b3856b',
   'hero-n-texto': '#90613d',
   'hero-n-btn2': '#5a1717',
-  // Celular (Natal): foto escura + degradê no topo; limites conservadores (medido em hero-banner-mobile.webp: título 6,4:1 e texto 13:1 no pior ponto, 360 a 430 px).
+  // Celular (Natal): foto escura + degradê no topo; limites conservadores (medido em hero-natal-mobile.webp: título 6,4:1 e texto 13:1 no pior ponto, 360 a 430 px).
   'hero-m-titulo': '#9c3535',
   'hero-m-texto': '#7a1a1a',
 };
