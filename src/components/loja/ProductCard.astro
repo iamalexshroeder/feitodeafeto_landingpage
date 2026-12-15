@@ -67,7 +67,7 @@ const nInicial = aromas.find((a) => a.id === inicial)?.n;
         {p.nome}
       </a>
     </Heading>
-    <p class="text-small text-muted text-pretty sm:text-base md:min-h-18 lg:text-balance">{p.resumo}</p>
+    <p class="text-small text-muted text-pretty sm:text-base lg:text-balance">{p.resumo}</p>
     <p class="mt-auto flex flex-wrap items-baseline justify-between gap-x-2 pt-1">
       <span class="text-xl leading-7 font-semibold tracking-[-0.5px] text-bordo sm:text-title lg:text-2xl lg:leading-8" data-product-price>
         {p.preco}
@@ -76,7 +76,7 @@ const nInicial = aromas.find((a) => a.id === inicial)?.n;
     </p>
     {fixo && aromas[0] && (
       <>
-        <p class="text-small text-muted" aria-live="polite">
+        <p class="text-small text-muted has-[[data-stock-text]:empty]:hidden" aria-live="polite">
           <span data-stock-text data-plain>{aromas[0].n !== undefined ? textoEstoque(aromas[0].n) : ''}</span>
         </p>
         <input
