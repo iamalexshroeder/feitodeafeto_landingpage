@@ -29,12 +29,12 @@ export const estoque: Record<Tamanho, Record<string, number>> = {
     'Perfume das Fadas': 0,
     'Cereja com Avelã': 0,
   },
-  // Edição especial de Natal (100g). ATENÇÃO: números de partida até a dona informar o estoque real (0 = esgotada).
+  // Edição especial de Natal (100g): 18 de cada aroma (informado pela dona em 15/12/2026).
   natal: {
-    'Figo Caramelizado': 0,
-    Panetone: 0,
-    'Maçã com Canela': 0,
-    'Ginger Bread': 0,
+    'Figo Caramelizado': 18,
+    Panetone: 18,
+    'Maçã com Canela': 18,
+    'Ginger Bread': 18,
   },
 };
 

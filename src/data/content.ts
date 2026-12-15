@@ -293,8 +293,9 @@ export const models: Model[] = [
     price: 'R$ 50,00',
     priceValue: 50,
     order: { type: 'single' },
-    // Sem controle de estoque por enquanto (nada de "Esgotada" nem limite na sacola). Para controlar depois:
-    // `estoque: 'natal'` e `esgotados: esgotadosEm('natal')` aqui, e as linhas natal| no Worker (ESTOQUE_INICIAL) e no painel.
+    // Estoque da edição: 18 de cada aroma (a dona ajusta no /painel).
+    esgotados: esgotadosEm('natal'),
+    estoque: 'natal',
     media: {
       kind: 'photo',
       ...fotoNatal('figo-caramelizado', 'Figo Caramelizado'),

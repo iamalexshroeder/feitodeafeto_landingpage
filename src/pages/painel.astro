@@ -224,7 +224,7 @@ import Base from '../layouts/Base.astro';
       grupos.set(t, [...(grupos.get(t) ?? []), l]);
     }
     estoqueEl.replaceChildren(
-      ...['100g', '40g', 'floral']
+      ...['natal', '100g', '40g', 'floral']
         .filter((t) => grupos.has(t))
         .map((t) => {
           const card = document.createElement('div');

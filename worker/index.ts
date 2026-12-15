@@ -73,6 +73,10 @@ const ESTOQUE_INICIAL: [string, number][] = [
   ['floral|Morango com Champanhe', 0],
   ['floral|Perfume das Fadas', 0],
   ['floral|Cereja com Avelã', 0],
+  ['natal|Figo Caramelizado', 18],
+  ['natal|Panetone', 18],
+  ['natal|Maçã com Canela', 18],
+  ['natal|Ginger Bread', 18],
 ];
 let pronto: Promise<unknown> | null = null;
 function prepararBanco(env: Env) {
